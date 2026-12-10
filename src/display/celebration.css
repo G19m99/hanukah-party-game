@@ -1187,63 +1187,51 @@
   }
 }
 
-/* ---------- Rain cloud over the guessing team's score ---------- */
+/* ---------- Crying faces ---------- */
 
-/* Partly above the screen, so the team's name and score show through its rain */
-.cloud-wrap {
-  position: absolute;
-  top: -6vh;
-  left: 3vw;
-  width: 26vh;
-  height: 50vh;
-  animation:
-    cloud-in-left 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both,
-    cel-out var(--scene) both;
+.piece.sob {
+  animation-name: sob;
+  animation-timing-function: ease-out;
 }
 
-.cel-raincloud.team-1 .cloud-wrap {
-  left: auto;
-  right: 4vw;
-  animation-name: cloud-in-right, cel-out;
-}
-
-@keyframes cloud-in-left {
-  from {
-    transform: translateX(-40vw);
+@keyframes sob {
+  0% {
+    transform: scale(0);
+  }
+  6% {
+    transform: scale(1.25);
+  }
+  10% {
+    transform: scale(1);
+  }
+  20%,
+  36%,
+  52%,
+  68% {
+    transform: translateY(-1.2vh) rotate(-4deg);
+  }
+  26%,
+  42%,
+  58%,
+  74% {
+    transform: translateY(0) rotate(4deg);
+  }
+  90% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(2vh);
+    opacity: 0;
   }
 }
 
-@keyframes cloud-in-right {
-  from {
-    transform: translateX(40vw);
-  }
+.piece.tear {
+  animation-name: tear-fall;
+  animation-timing-function: ease-in;
 }
 
-.cloud {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: 22vh;
-  line-height: 1;
-  animation: cloud-bob 1.2s 0.5s ease-in-out infinite alternate;
-}
-
-@keyframes cloud-bob {
-  to {
-    translate: 0 1.2vh;
-  }
-}
-
-.piece.drop {
-  width: 0.2em;
-  height: 1em;
-  border-radius: 0.1em;
-  background: linear-gradient(rgba(170, 220, 255, 0.2), #b8e2ff);
-  box-shadow: 0 0 0.6vh rgba(160, 215, 255, 0.8);
-  animation-name: drop-fall;
-}
-
-@keyframes drop-fall {
+@keyframes tear-fall {
   0% {
     transform: translateY(0);
     opacity: 0;
@@ -1252,12 +1240,12 @@
     opacity: 1;
   }
   100% {
-    transform: translateY(24vh);
+    transform: translateY(25vh);
     opacity: 0;
   }
 }
 
-.cel-raincloud .headline {
+.cel-crying .headline {
   transform-origin: 15% 50%;
   animation: droop var(--scene) ease-out both;
 }
@@ -1495,6 +1483,1122 @@
   }
 }
 
+/* Shared: a label or saying that waits for its scene's big moment */
+@keyframes in-at-20 {
+  0%,
+  20% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  30%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes in-at-38 {
+  0%,
+  37% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  42% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  47%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes in-at-55 {
+  0%,
+  54% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  59% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  63%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes in-at-71 {
+  0%,
+  70% {
+    opacity: 0;
+  }
+  76%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Fireworks: shells leave at 0, 0.3, 0.6, 0.9, 1.2 s and burst 0.6 s later ---------- */
+
+.night {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 5, 28, 0.5);
+  animation: dim var(--scene) both;
+}
+
+.piece.shell {
+  width: 0.35em;
+  height: 2.2em;
+  border-radius: 0.2em;
+  background: linear-gradient(to top, transparent, hsl(var(--hue) 100% 85%));
+  animation-name: shell-rise;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+}
+
+@keyframes shell-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  5%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+}
+
+.piece.spark {
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  border-radius: 50%;
+  background: hsl(var(--hue) 100% 72%);
+  box-shadow: 0 0 1em hsl(var(--hue) 100% 60%);
+  animation-name: spark;
+  animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+
+@keyframes spark {
+  0% {
+    transform: translate(0, 0) scale(1.4);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 8vh)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+.cel-fireworks .tag {
+  color: var(--gold-light);
+  text-shadow: 0 0 3vh var(--gold);
+  animation: in-at-20 var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* ---------- Dreidel: spins from 0.35 s, lands on gimel at 1.7 s ---------- */
+
+.dreidel {
+  position: relative;
+  z-index: 3;
+  order: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation:
+    dreidel-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both,
+    dreidel-wobble 1.55s 0.35s ease-in-out both,
+    cel-out var(--scene) both;
+}
+
+@keyframes dreidel-in {
+  from {
+    translate: -70vw 0;
+  }
+}
+
+@keyframes dreidel-wobble {
+  0% {
+    rotate: -14deg;
+  }
+  8% {
+    rotate: 14deg;
+  }
+  16% {
+    rotate: -13deg;
+  }
+  24% {
+    rotate: 12deg;
+  }
+  32% {
+    rotate: -11deg;
+  }
+  40% {
+    rotate: 10deg;
+  }
+  48% {
+    rotate: -9deg;
+  }
+  56% {
+    rotate: 8deg;
+  }
+  64% {
+    rotate: -6deg;
+  }
+  72% {
+    rotate: 5deg;
+  }
+  80% {
+    rotate: -4deg;
+  }
+  87% {
+    rotate: 3deg;
+  }
+  92% {
+    rotate: -9deg;
+  }
+  96% {
+    rotate: 4deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+.dreidel-handle {
+  width: 4vh;
+  height: 7vh;
+  border-radius: 1vh 1vh 0 0;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+}
+
+.dreidel-face {
+  width: 20vh;
+  height: 20vh;
+  overflow: hidden;
+  border-radius: 2.4vh;
+  background: linear-gradient(135deg, #6f9bff, #2840ae);
+  box-shadow:
+    inset 0 0 0 0.7vh var(--gold-light),
+    0 1.5vh 3vh rgba(6, 10, 40, 0.5);
+}
+
+.letters {
+  display: flex;
+  width: max-content;
+  animation: letters-spin 1.35s 0.35s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+.letters b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20vh;
+  height: 20vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 14vh;
+  font-weight: 700;
+  color: var(--gold-light);
+  text-shadow: 0 0.6vh 0 var(--gold-dark);
+}
+
+@keyframes letters-spin {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% + 20vh));
+  }
+}
+
+.dreidel-point {
+  width: 20vh;
+  height: 9vh;
+  background: linear-gradient(90deg, #1d2f86, #5b7fe8, #1d2f86);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.cel-dreidel .tag {
+  color: var(--gold-light);
+  text-shadow: 0 0.6vh 0 var(--gold-dark);
+  font-size: 7vh;
+  animation: in-at-55 var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.cel-dreidel .headline,
+.cel-menorah .headline {
+  font-size: 12vh;
+}
+
+.cel-dreidel .headline {
+  animation: in-at-55 var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* ---------- Menorah: shamash at 0.45 s, candles every 0.14 s from 0.65 s, flare at 1.85 s ---------- */
+
+.big-menorah {
+  position: relative;
+  z-index: 3;
+  order: 1;
+  width: 92vh;
+  animation:
+    menorah-rise 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both,
+    menorah-flare 0.7s 1.85s ease-out both,
+    cel-out var(--scene) both;
+}
+
+.big-menorah svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@keyframes menorah-rise {
+  from {
+    translate: 0 70vh;
+  }
+}
+
+@keyframes menorah-flare {
+  0% {
+    scale: 1;
+    filter: none;
+  }
+  35% {
+    scale: 1.08;
+    filter: brightness(1.35) drop-shadow(0 0 4vh #ffcf6b);
+  }
+  100% {
+    scale: 1;
+    filter: drop-shadow(0 0 2vh #ffcf6b);
+  }
+}
+
+.big-menorah .candle > g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: candle-light 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes candle-light {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* Candles in the drawing, left to right; the fifth is the shamash */
+.big-menorah .candle:nth-of-type(5) > g {
+  animation-delay: 0.45s;
+}
+
+.big-menorah .candle:nth-of-type(1) > g {
+  animation-delay: 0.65s;
+}
+
+.big-menorah .candle:nth-of-type(2) > g {
+  animation-delay: 0.79s;
+}
+
+.big-menorah .candle:nth-of-type(3) > g {
+  animation-delay: 0.93s;
+}
+
+.big-menorah .candle:nth-of-type(4) > g {
+  animation-delay: 1.07s;
+}
+
+.big-menorah .candle:nth-of-type(6) > g {
+  animation-delay: 1.21s;
+}
+
+.big-menorah .candle:nth-of-type(7) > g {
+  animation-delay: 1.35s;
+}
+
+.big-menorah .candle:nth-of-type(8) > g {
+  animation-delay: 1.49s;
+}
+
+.big-menorah .candle:nth-of-type(9) > g {
+  animation-delay: 1.63s;
+}
+
+.cel-menorah .headline {
+  animation: menorah-headline var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes menorah-headline {
+  0%,
+  58% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  63% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  67%,
+  90% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- On fire ---------- */
+
+.heat {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(255, 90, 0, 0.5), rgba(255, 60, 0, 0.12) 45%, transparent 70%);
+  animation: dim var(--scene) both;
+}
+
+.piece.flame {
+  margin-top: -1em;
+  transform-origin: 50% 100%;
+  animation-name: flame;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes flame {
+  0% {
+    transform: scale(0);
+  }
+  8% {
+    transform: scale(1.15, 1.2) rotate(-4deg);
+  }
+  16% {
+    transform: scale(0.95, 1.05) rotate(3deg);
+  }
+  24% {
+    transform: scale(1.05, 0.95) rotate(-3deg);
+  }
+  32% {
+    transform: scale(0.97, 1.08) rotate(4deg);
+  }
+  40% {
+    transform: scale(1.04, 0.96) rotate(-2deg);
+  }
+  48% {
+    transform: scale(0.96, 1.1) rotate(3deg);
+  }
+  56% {
+    transform: scale(1.05, 0.95) rotate(-3deg);
+  }
+  64% {
+    transform: scale(0.98, 1.07) rotate(2deg);
+  }
+  72% {
+    transform: scale(1.04, 0.96) rotate(-4deg);
+  }
+  80% {
+    transform: scale(0.97, 1.05) rotate(3deg);
+  }
+  88% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+.piece.ember {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: #ffd24d;
+  box-shadow: 0 0 0.8em #ff7a1a;
+  animation-name: ember;
+}
+
+@keyframes ember {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+.cel-fire .tag {
+  font-size: 12vh;
+  color: transparent;
+  background: linear-gradient(#fff36b, #ff9f1a 50%, #ff3d00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0.6vh 0 #7a1800);
+  animation:
+    slam var(--scene) both,
+    tag-shake 0.1s 0.7s 12 alternate;
+}
+
+@keyframes tag-shake {
+  to {
+    translate: 0.6vw -0.4vh;
+  }
+}
+
+/* ---------- Level up: the XP bar fills, then LEVEL UP! at 1.2 s ---------- */
+
+.piece.pixel {
+  width: 1em;
+  height: 1em;
+  background: hsl(var(--hue) 100% 60%);
+  box-shadow: 0.25em 0.25em 0 rgba(0, 0, 0, 0.5);
+  animation-name: pixel-burst;
+  animation-timing-function: steps(6);
+}
+
+@keyframes pixel-burst {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+.cel-levelup .tag {
+  font-family: "Courier New", monospace;
+  font-size: 11vh;
+  color: #ffe14d;
+  text-shadow:
+    0.7vh 0.7vh 0 #d9442b,
+    1.4vh 1.4vh 0 #000;
+  animation:
+    in-at-38 var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    level-blink 0.2s 1.2s steps(1) 6;
+}
+
+@keyframes level-blink {
+  50% {
+    color: #fff;
+  }
+}
+
+.xp {
+  position: relative;
+  z-index: 3;
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 5vh;
+  color: #7dff6a;
+  text-shadow: 0.4vh 0.4vh 0 #0b3d0b;
+  animation: cel-out var(--scene) both;
+}
+
+.xp-track {
+  width: 44vw;
+  height: 5vh;
+  padding: 0.5vh;
+  border: 0.6vh solid #fff;
+  background: #10163f;
+  box-shadow: 0.6vh 0.6vh 0 #000;
+}
+
+.xp-fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: repeating-linear-gradient(90deg, #7dff6a 0 2.6vw, #4fd43e 2.6vw 3vw);
+  animation:
+    xp-fill 1.2s steps(12) both,
+    xp-flash 0.15s 1.2s steps(1) 6;
+}
+
+@keyframes xp-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes xp-flash {
+  50% {
+    filter: brightness(2.2);
+  }
+}
+
+.plus-one {
+  position: absolute;
+  z-index: 4;
+  top: 13vh;
+  left: 12vw;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 9vh;
+  color: #7dff6a;
+  text-shadow: 0.5vh 0.5vh 0 #000;
+  animation: plus-one var(--scene) steps(8) both;
+}
+
+.cel-levelup.team-1 .plus-one {
+  left: auto;
+  right: 12vw;
+}
+
+@keyframes plus-one {
+  0%,
+  39% {
+    transform: translateY(4vh);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  85% {
+    transform: translateY(-4vh);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Game over: types out from 0.2 s, a letter every 0.09 s ---------- */
+
+.dark {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  animation: dim var(--scene) both;
+}
+
+.cel-gameover .tag {
+  font-family: "Courier New", monospace;
+  font-size: 14vh;
+  color: #ff3b3b;
+  text-shadow: 0.8vh 0.8vh 0 #5a0000;
+  animation:
+    type-in 0.81s 0.2s steps(9) both,
+    cel-out var(--scene) both;
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.insert-coin {
+  position: relative;
+  z-index: 3;
+  order: 3;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 4.5vh;
+  color: #fff;
+  animation: insert-coin var(--scene) steps(1) both;
+}
+
+@keyframes insert-coin {
+  0% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0;
+  }
+  56% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0;
+  }
+  74% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Banana peel: slips at 0.75 s, lands on its back at 1.2 s ---------- */
+
+.peel {
+  position: absolute;
+  z-index: 4;
+  top: 60vh;
+  left: 0;
+  font-size: 12vh;
+  line-height: 1;
+  animation: peel var(--scene) both;
+}
+
+@keyframes peel {
+  0%,
+  9% {
+    transform: translateX(110vw) rotate(0deg);
+  }
+  22%,
+  24% {
+    transform: translateX(40vw) rotate(-20deg);
+  }
+  36%,
+  100% {
+    transform: translateX(-25vw) rotate(-420deg);
+  }
+}
+
+.cel-banana .headline {
+  animation: banana-slip var(--scene) both;
+}
+
+@keyframes banana-slip {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  7% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  23% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  26% {
+    transform: translate(4vw, 0) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  31% {
+    transform: translate(-3vw, -22vh) rotate(-120deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  38% {
+    transform: translate(0, 26vh) rotate(-180deg) scale(1.12, 0.78);
+  }
+  42%,
+  88% {
+    transform: translate(0, 26vh) rotate(-180deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 26vh) rotate(-180deg) scale(1);
+    opacity: 0;
+  }
+}
+
+.cel-banana .tag {
+  font-size: 10vh;
+  color: #ffe14d;
+  -webkit-text-stroke: 0.5vh var(--ink);
+  paint-order: stroke fill;
+  rotate: 8deg;
+  animation: in-at-38 var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* ---------- Balloon: lets go at 0.6 s, whizzes about, flops at 2.45 s ---------- */
+
+.balloon {
+  position: relative;
+  z-index: 4;
+  order: 1;
+  margin-bottom: -5vh;
+  font-size: 34vh;
+  line-height: 1;
+  animation: balloon var(--scene) ease-in-out both;
+}
+
+@keyframes balloon {
+  0% {
+    transform: scale(0);
+  }
+  6% {
+    transform: scale(1.1);
+  }
+  10% {
+    transform: scale(1);
+  }
+  15% {
+    transform: translateY(-1.5vh);
+  }
+  19% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  24% {
+    transform: translate(30vw, -12vh) rotate(60deg) scale(0.9);
+  }
+  29% {
+    transform: translate(-35vw, -4vh) rotate(-80deg) scale(0.82);
+  }
+  34% {
+    transform: translate(25vw, 20vh) rotate(150deg) scale(0.75);
+  }
+  39% {
+    transform: translate(-20vw, -14vh) rotate(-30deg) scale(0.68);
+  }
+  44% {
+    transform: translate(38vw, 8vh) rotate(200deg) scale(0.6);
+  }
+  49% {
+    transform: translate(-38vw, 24vh) rotate(-120deg) scale(0.55);
+  }
+  54% {
+    transform: translate(10vw, -10vh) rotate(80deg) scale(0.5);
+  }
+  60% {
+    transform: translate(30vw, 14vh) rotate(260deg) scale(0.45);
+  }
+  66% {
+    transform: translate(-10vw, 2vh) rotate(330deg) scale(0.42);
+  }
+  70% {
+    transform: translate(5vw, 6vh) rotate(360deg) scale(0.4);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7);
+  }
+  78% {
+    transform: translate(8vw, 58vh) rotate(450deg) scale(0.42, 0.3);
+  }
+  90% {
+    transform: translate(8vw, 58vh) rotate(450deg) scale(0.42, 0.3);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8vw, 58vh) rotate(450deg) scale(0.42, 0.3);
+    opacity: 0;
+  }
+}
+
+.cel-balloon .headline {
+  animation: balloon-headline var(--scene) both;
+}
+
+/* Hangs from the balloon, then sags once the balloon lets go */
+@keyframes balloon-headline {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  15% {
+    transform: translateY(-1.5vh);
+  }
+  19% {
+    transform: translateY(0) rotate(0deg);
+  }
+  26% {
+    transform: translateY(7vh) rotate(5deg);
+  }
+  31% {
+    transform: translateY(4vh) rotate(3deg);
+  }
+  36%,
+  90% {
+    transform: translateY(5vh) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(5vh) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Down the drain: swirls away from 0.8 s, gone at 2.2 s ---------- */
+
+.vortex-wrap {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: scaleY(0.42);
+}
+
+.vortex {
+  position: absolute;
+  left: -40vh;
+  top: -40vh;
+  width: 80vh;
+  height: 80vh;
+  border-radius: 50%;
+  /* A dark plughole in the middle of the swirl */
+  background:
+    radial-gradient(circle, #050b33 0 9%, rgba(5, 11, 51, 0.6) 14%, transparent 22%),
+    repeating-conic-gradient(rgba(70, 150, 255, 0.75) 0 15deg, rgba(20, 50, 160, 0.75) 15deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+  mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: vortex var(--scene) linear both;
+}
+
+@keyframes vortex {
+  0% {
+    transform: scale(0) rotate(0deg);
+  }
+  15% {
+    transform: scale(1) rotate(-150deg);
+  }
+  80% {
+    transform: scale(1) rotate(-900deg);
+  }
+  92%,
+  100% {
+    transform: scale(0) rotate(-1100deg);
+  }
+}
+
+.cel-drain .headline {
+  animation: down-the-drain var(--scene) ease-in both;
+}
+
+@keyframes down-the-drain {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: translate(4vw, 2vh) rotate(-120deg) scale(0.8);
+  }
+  45% {
+    transform: translate(-3vw, 1vh) rotate(-300deg) scale(0.6);
+  }
+  55% {
+    transform: translate(2vw, 0) rotate(-500deg) scale(0.4);
+  }
+  65% {
+    transform: rotate(-700deg) scale(0.18);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: rotate(-800deg) scale(0);
+    opacity: 0;
+  }
+}
+
+.piece.swirl {
+  margin: -0.5em 0 0 -0.5em;
+  animation-name: swirl;
+  animation-timing-function: ease-in;
+}
+
+/* Circles inwards on a flattened ring, staying upright */
+@keyframes swirl {
+  0% {
+    transform: scale(1, 0.42) rotate(var(--spin)) translateX(var(--dx)) rotate(calc(var(--spin) * -1)) scale(1, 2.38);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1, 0.42) rotate(calc(var(--spin) - 720deg)) translateX(0) rotate(calc(var(--spin) * -1 + 720deg))
+      scale(0);
+    opacity: 0;
+  }
+}
+
+.cel-drain .tag {
+  order: 3;
+  font-size: 6vh;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--muted);
+  animation: in-at-71 var(--scene) both;
+}
+
+/* ---------- Melting like candle wax: drips run from 0.8 s, splat at 2.4 s ---------- */
+
+.wick {
+  position: relative;
+  z-index: 4;
+  order: 1;
+  margin-bottom: -5vh;
+  font-size: 12vh;
+  line-height: 1;
+  transform-origin: 50% 100%;
+  animation: wick var(--scene) both;
+}
+
+@keyframes wick {
+  0% {
+    transform: scale(0);
+  }
+  6% {
+    transform: scale(1.1);
+  }
+  12% {
+    transform: scale(0.95, 1.08) rotate(-4deg);
+  }
+  20% {
+    transform: scale(1.05, 0.95) rotate(3deg);
+  }
+  30% {
+    transform: scale(0.95, 1.1) rotate(-3deg);
+  }
+  40% {
+    transform: scale(1.04, 0.96) translateY(2vh) rotate(4deg);
+  }
+  55% {
+    transform: scale(0.9) translateY(5vh) rotate(-3deg);
+  }
+  70% {
+    transform: scale(0.6) translateY(9vh);
+  }
+  78%,
+  100% {
+    transform: scale(0) translateY(10vh);
+  }
+}
+
+.cel-melt .headline {
+  transform-origin: 50% 0;
+  animation: melt var(--scene) ease-in both;
+}
+
+@keyframes melt {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: none;
+    filter: none;
+  }
+  60% {
+    transform: translateY(3vh) scaleY(1.1) skewX(-2deg);
+    filter: blur(0.5px);
+  }
+  85% {
+    transform: translateY(8vh) scale(0.98, 1.25) skewX(2deg);
+    filter: blur(1.5px);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translateY(14vh) scale(0.95, 1.4);
+    filter: blur(3px);
+    opacity: 0;
+  }
+}
+
+/* Wax running down from the saying's pill, behind its letters */
+.piece.drip {
+  z-index: -1;
+  width: 0.9em;
+  height: 0;
+  margin-left: -0.45em;
+  border-radius: 0 0 0.45em 0.45em;
+  background: rgba(19, 27, 87, 0.92);
+  animation-name: drip;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1);
+}
+
+@keyframes drip {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--dy);
+  }
+}
+
+.puddle {
+  position: absolute;
+  left: 50%;
+  bottom: 3vh;
+  width: 60vw;
+  height: 8vh;
+  margin-left: -30vw;
+  border-radius: 50%;
+  background: radial-gradient(rgba(19, 27, 87, 0.95), rgba(19, 27, 87, 0.7) 60%, transparent 72%);
+  animation: puddle var(--scene) both;
+}
+
+@keyframes puddle {
+  0%,
+  62% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  76% {
+    transform: scaleX(0.8);
+    opacity: 1;
+  }
+  90% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
 /* ---------- Reduced motion: just the saying, fading in and out ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1510,6 +2614,10 @@
 
   .cel-glitch .headline::before,
   .cel-glitch .headline::after {
+    display: none;
+  }
+
+  .celebration .headline > .piece {
     display: none;
   }
 

@@ -9,8 +9,8 @@ export type Outcome = "match" | "miss";
  * (src/sound/engine.ts).
  */
 export const CELEBRATIONS = {
-  match: ["money", "jackpot", "disco", "airhorn", "rocket"],
-  miss: ["error", "bonk", "crickets", "raincloud", "glitch"],
+  match: ["money", "jackpot", "disco", "airhorn", "rocket", "fireworks", "dreidel", "menorah", "fire", "levelup"],
+  miss: ["error", "bonk", "crickets", "crying", "glitch", "gameover", "banana", "balloon", "drain", "melt"],
 } as const satisfies Record<Outcome, readonly string[]>;
 
 export type Celebration = (typeof CELEBRATIONS)[Outcome][number];

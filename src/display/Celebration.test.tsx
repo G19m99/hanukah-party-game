@@ -41,6 +41,33 @@ describe("celebrations on the projector", () => {
     expect(html).toContain("Error 404: match not found");
   });
 
+  test("the dreidel lands on gimel", () => {
+    const html = render("dreidel");
+    expect(html).toContain('class="dreidel-face"');
+    expect(html).toMatch(/ג<\/b><\/div><\/div>/u);
+  });
+
+  test("the menorah lights the shamash and all eight candles", () => {
+    expect(render("menorah")).toContain("8 of 8 candles lit");
+  });
+
+  test("a miss can bring crying faces, with no rain cloud anywhere", () => {
+    const html = render("crying", "miss");
+    expect(html).toContain("😭");
+    for (const [kind, outcome] of ALL) expect(render(kind, outcome), kind).not.toContain("🌧️");
+  });
+
+  test("game over says so, and asks for a coin", () => {
+    const html = render("gameover", "miss");
+    expect(html).toContain("GAME OVER");
+    expect(html).toContain("INSERT COIN TO CONTINUE");
+  });
+
+  test("the melting saying drips from the saying itself", () => {
+    const html = render("melt", "miss");
+    expect(html).toMatch(/class="headline"[^>]*>Mazel tov!(<i class="piece drip"[^>]*><\/i>)+<\/span>/);
+  });
+
   test("the plain scene is just the saying", () => {
     const html = render("plain");
     expect(html).toContain("celebration match cel-plain team-0");

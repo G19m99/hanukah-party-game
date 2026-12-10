@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ERROR_STEP_S, ERROR_WINDOWS, SCENE_S, piecesFor, type Piece, type Scene } from "./celebrations";
+import Menorah from "./Menorah";
 import type { Outcome } from "./reactions";
 import "./celebration.css";
 
@@ -12,7 +13,18 @@ const TAGS: Partial<Record<Scene, string>> = {
   bonk: "BONK!",
   crickets: "…awkward.",
   glitch: "SYSTEM FAILURE",
+  fireworks: "OOOH! AAAH!",
+  dreidel: "TAKE THE WHOLE POT!",
+  fire: "ON FIRE!",
+  levelup: "LEVEL UP!",
+  gameover: "GAME OVER",
+  banana: "WHOOPS!",
+  drain: "…and it's gone.",
 };
+
+/** The dreidel's sides flick past as it spins, and it always lands on gimel. */
+const DREIDEL_SIDES = ["נ", "ג", "ה", "ש"];
+const DREIDEL_STRIP = [...DREIDEL_SIDES, ...DREIDEL_SIDES, ...DREIDEL_SIDES, ...DREIDEL_SIDES, "ג"];
 
 /** What each slot machine reel shows as it spins; every reel stops on the menorah. */
 const REEL = ["🍩", "🥔", "⭐", "🎁", "🕯️", "🍩", "🥔", "⭐", "🎁", "🕯️", "🍩", "🥔", "⭐", "🎁", "🕯️", "🍩", "🥔", "⭐"];
@@ -139,12 +151,90 @@ function Scenery({ scene, pieces }: { scene: Scene; pieces: ReactNode }) {
           </svg>
         </>
       );
-    case "raincloud":
+    case "fireworks":
       return (
-        <div className="cloud-wrap">
+        <>
+          <div className="night" />
           {pieces}
-          <span className="cloud">🌧️</span>
-        </div>
+        </>
+      );
+    case "dreidel":
+      return (
+        <>
+          <div className="dreidel">
+            <span className="dreidel-handle" />
+            <div className="dreidel-face">
+              <div className="letters">
+                {DREIDEL_STRIP.map((letter, i) => (
+                  <b key={i}>{letter}</b>
+                ))}
+              </div>
+            </div>
+            <span className="dreidel-point" />
+          </div>
+          {pieces}
+        </>
+      );
+    case "menorah":
+      return (
+        <>
+          <div className="big-menorah">
+            <Menorah lit={8} />
+          </div>
+          {pieces}
+        </>
+      );
+    case "fire":
+      return (
+        <>
+          <div className="heat" />
+          {pieces}
+        </>
+      );
+    case "levelup":
+      return (
+        <>
+          {pieces}
+          <div className="xp">
+            <span>XP</span>
+            <span className="xp-track">
+              <span className="xp-fill" />
+            </span>
+          </div>
+          <span className="plus-one">+1</span>
+        </>
+      );
+    case "gameover":
+      return (
+        <>
+          <div className="dark" />
+          <span className="insert-coin">INSERT COIN TO CONTINUE</span>
+        </>
+      );
+    case "banana":
+      return (
+        <>
+          <span className="peel">🍌</span>
+          {pieces}
+        </>
+      );
+    case "balloon":
+      return <span className="balloon">🎈</span>;
+    case "drain":
+      return (
+        <>
+          <div className="vortex-wrap">
+            <div className="vortex" />
+          </div>
+          {pieces}
+        </>
+      );
+    case "melt":
+      return (
+        <>
+          <span className="wick">🔥</span>
+          <div className="puddle" />
+        </>
       );
     case "glitch":
       return (
@@ -177,20 +267,19 @@ export default function Celebration({
 }) {
   const [pieces] = useState(() => piecesFor(kind, Math.random));
   const tag = TAGS[kind];
+  const views = pieces.map((p, i) => <PieceView key={i} p={p} />);
+  // A melting saying drips from itself, so its drips go inside it.
+  const dripping = kind === "melt";
   return (
     <div
       className={`celebration ${outcome} cel-${kind} team-${team}`}
       style={{ "--scene": `${SCENE_S}s` } as CSSProperties}
     >
-      <Scenery
-        scene={kind}
-        pieces={pieces.map((p, i) => (
-          <PieceView key={i} p={p} />
-        ))}
-      />
+      <Scenery scene={kind} pieces={dripping ? null : views} />
       {tag && <span className="tag">{tag}</span>}
       <span className="headline" data-text={saying}>
         {saying}
+        {dripping && views}
       </span>
     </div>
   );

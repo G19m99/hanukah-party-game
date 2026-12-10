@@ -58,8 +58,8 @@ If either window is refreshed or closed, just reopen it. Nothing is lost.
 
 Every result gets a party moment on the projector with its own jingle from the MC laptop, and a shouted saying (**Mazel tov!**, **Mamash gevaldig!**, **Oy vey!**, **Nu, next time!**…). The game picks one at random, never the same one twice in a row.
 
-- **Match:** money rain (CHA-CHING!), a jackpot slot machine that lands on three menorahs, a disco with a mirror ball and men dancing, air horns with confetti cannons, and a rocket to the moon.
-- **Miss:** a pile of fake error windows ("Error 404: match not found"), a giant hammer BONK, crickets and a tumbleweed, a rain cloud over the team's score with the sad trombone, and a system-failure glitch.
+- **Match (10):** money rain (CHA-CHING!), a jackpot slot machine that lands on three menorahs, a disco with a mirror ball and men dancing, air horns with confetti cannons, a rocket to the moon, fireworks, a dreidel that lands on gimel, a menorah lighting all its candles, flames (ON FIRE!), and a video-game LEVEL UP.
+- **Miss (10):** a pile of fake error windows ("Error 404: match not found"), a giant hammer BONK, crickets and a tumbleweed, crying faces with the sad trombone, a system-failure glitch, a video-game GAME OVER, a banana peel slip, a balloon that lets go, the saying going down the drain, and the saying melting like candle wax.
 
 The sayings are in `src/display/reactions.ts`, and the scenes in `src/display/Celebration.tsx` and `celebration.css`. If the projector's computer has reduced motion turned on, the saying just fades in and out (the jingles still play).
 

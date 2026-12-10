@@ -53,6 +53,15 @@ Miss (fail):
 - **Glitch:** the screen shakes and the headline glitches into colour-split copies. "SYSTEM
   FAILURE." Jingle: a crash and a power-down sweep.
 
+Added the same day, at the family's request (at least 10 of each):
+
+- Match: **Fireworks** (OOOH! AAAH!), **Dreidel** landing on gimel (TAKE THE WHOLE POT!), **Menorah**
+  lighting the shamash and all eight candles, **On fire** (ON FIRE!), **Level up** (8-bit, an XP bar
+  and +1 by the team's score).
+- Miss: **Game over** (8-bit, INSERT COIN TO CONTINUE), **Banana peel** (WHOOPS!), **Balloon** that
+  lets go, **Down the drain**, **Melting** like candle wax.
+- **Crying faces** (😭😢🥺 with tears, sad trombone) replaced the rain cloud.
+
 ## Decisions
 
 - **The server picks** (chosen). When the second card is flipped, `flip` picks the celebration

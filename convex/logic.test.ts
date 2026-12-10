@@ -236,6 +236,19 @@ describe("auto-advance guards", () => {
 });
 
 describe("pickCelebration", () => {
+  test("has at least 10 celebrations for a match and 10 gags for a miss", () => {
+    expect(CELEBRATIONS.match.length).toBeGreaterThanOrEqual(10);
+    expect(CELEBRATIONS.miss.length).toBeGreaterThanOrEqual(10);
+    expect(new Set([...CELEBRATIONS.match, ...CELEBRATIONS.miss]).size).toBe(
+      CELEBRATIONS.match.length + CELEBRATIONS.miss.length,
+    );
+  });
+
+  test("crying faces replaced the rain cloud", () => {
+    expect(CELEBRATIONS.miss).toContain("crying");
+    expect(CELEBRATIONS.miss).not.toContain("raincloud");
+  });
+
   test("picks a win celebration for a match and a gag for a miss", () => {
     const random = seeded();
     for (let i = 0; i < 30; i++) {

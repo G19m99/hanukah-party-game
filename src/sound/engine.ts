@@ -1,5 +1,21 @@
 import { SPIN_MS } from "../display/motion";
-import { BONKS, ERROR_STEP_S, ERROR_WINDOWS, ROCKET } from "../display/celebrations";
+import {
+  BANANA,
+  BALLOON,
+  BONKS,
+  DRAIN,
+  DREIDEL_LANDS,
+  ERROR_STEP_S,
+  ERROR_WINDOWS,
+  FIREWORK_RISE,
+  FIREWORK_SHELLS,
+  GAME_OVER_TYPING,
+  LEVEL_UP_AT,
+  MELT_DRIPS,
+  MELT_SPLAT,
+  MENORAH,
+  ROCKET,
+} from "../display/celebrations";
 import type { Cue } from "./cues";
 import { TUNES } from "./melodies";
 import { wheelTickTimes } from "./wheelTicks";
@@ -96,7 +112,7 @@ class SoundEngine {
         this.duck(at, 3.5);
         return this.fanfare(at);
       // Celebrations: each jingle follows its scene on the projector (celebration.css).
-      case "raincloud":
+      case "crying":
         this.duck(at, 2.4);
         return this.sadTrombone(at);
       default:
@@ -115,6 +131,16 @@ class SoundEngine {
     bonk: (at: number) => this.bonk(at),
     crickets: (at: number) => this.crickets(at),
     glitch: (at: number) => this.glitch(at),
+    fireworks: (at: number) => this.fireworks(at),
+    dreidel: (at: number) => this.dreidel(at),
+    menorah: (at: number) => this.menorah(at),
+    fire: (at: number) => this.onFire(at),
+    levelup: (at: number) => this.levelUp(at),
+    gameover: (at: number) => this.gameOver(at),
+    banana: (at: number) => this.bananaSlip(at),
+    balloon: (at: number) => this.balloonDeflate(at),
+    drain: (at: number) => this.drainGurgle(at),
+    melt: (at: number) => this.meltDown(at),
   };
 
   // ---------- Setup ----------
@@ -550,6 +576,206 @@ class SoundEngine {
     for (let t = 0.95; t < 1.6; t += 0.06) this.noiseHit(at + t, 0.025, 0.45, { type: "bandpass", freq: 2500 });
     this.noiseHit(at + 1.7, 0.2, 0.6, { type: "highpass", freq: 1500 });
     this.beep(900, at + 2.35, 0.75, 0.22, "sawtooth", 35);
+  }
+
+  /** A pitch that wobbles: `rate` and `depth` (Hz) ramp from their first to their second value. */
+  private vibrato(o: OscillatorNode, at: number, length: number, rate: [number, number], depth: [number, number]) {
+    const ctx = this.ctx!;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.setValueAtTime(rate[0], at);
+    lfo.frequency.exponentialRampToValueAtTime(rate[1], at + length);
+    const amount = ctx.createGain();
+    amount.gain.setValueAtTime(depth[0], at);
+    amount.gain.exponentialRampToValueAtTime(depth[1], at + length);
+    lfo.connect(amount);
+    amount.connect(o.frequency);
+    lfo.start(at);
+    lfo.stop(at + length + 0.05);
+  }
+
+  /** A crunchy guitar-ish chord. */
+  private powerChord(midis: number[], at: number, length: number, peak: number) {
+    const ctx = this.ctx!;
+    const drive = ctx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(((i / 255) * 2 - 1) * 4);
+    drive.curve = curve;
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 2200;
+    const pre = ctx.createGain();
+    pre.gain.value = 0.5;
+    pre.connect(drive);
+    drive.connect(tone);
+    tone.connect(this.envelope(this.effectsBus, at, peak, length, 0.01));
+    for (const m of midis) {
+      this.osc("sawtooth", hz(m), pre, at, at + length + 0.05);
+      this.osc("sawtooth", hz(m) * 1.006, pre, at, at + length + 0.05);
+    }
+  }
+
+  /** Whistling shells, bangs and crackle. */
+  private fireworks(at: number) {
+    FIREWORK_SHELLS.forEach((t, i) => {
+      const start = at + t;
+      this.beep(500 + i * 60, start, FIREWORK_RISE * 0.95, 0.06, "sine", 1700 + i * 100);
+      const burst = start + FIREWORK_RISE;
+      this.noiseHit(burst, 0.5, 0.8, { type: "lowpass", freq: 1800, sweepTo: 350 });
+      this.beep(75, burst, 0.35, 0.35, "sine", 35);
+      [0.15, 0.19, 0.25, 0.28, 0.34, 0.39, 0.42, 0.48, 0.53, 0.59].forEach((c) =>
+        this.noiseHit(burst + c, 0.02, 0.35, { type: "highpass", freq: 4000 }),
+      );
+    });
+  }
+
+  /** The dreidel whirrs, slowing down, then lands with a clunk and a ding, and the gelt pours out. */
+  private dreidel(at: number) {
+    const ctx = this.ctx!;
+    this.whoosh(at);
+    const spin = at + 0.35;
+    const length = DREIDEL_LANDS - 0.35;
+    const env = this.envelope(this.effectsBus, spin, 0.28, length, 0.05);
+    const pulse = ctx.createGain();
+    pulse.gain.value = 0.5;
+    pulse.connect(env);
+    const o = this.osc("triangle", 230, pulse, spin, spin + length + 0.05);
+    o.frequency.exponentialRampToValueAtTime(150, spin + length);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.setValueAtTime(24, spin);
+    lfo.frequency.exponentialRampToValueAtTime(5, spin + length);
+    const depth = ctx.createGain();
+    depth.gain.value = 0.5;
+    lfo.connect(depth);
+    depth.connect(pulse.gain);
+    lfo.start(spin);
+    lfo.stop(spin + length + 0.05);
+    const land = at + DREIDEL_LANDS;
+    this.noiseHit(land, 0.08, 0.8, { type: "lowpass", freq: 700 });
+    this.bell(hz(84), land, 1.0, 0.25);
+    this.bell(hz(91), land + 0.08, 1.0, 0.2);
+    for (let i = 0; i < 12; i++) this.bell(hz([96, 100, 98, 103][i % 4]), land + 0.12 + i * 0.07, 0.35, 0.08);
+  }
+
+  /** A strike and a chime for each candle, rising up the scale, then all of them together. */
+  private menorah(at: number) {
+    const light = (t: number, midi: number) => {
+      this.noiseHit(at + t, 0.05, 0.25, { type: "bandpass", freq: 2200 });
+      this.bell(hz(midi), at + t + 0.02, 0.9, 0.2);
+    };
+    light(MENORAH.shamash, 67);
+    [72, 74, 76, 77, 79, 81, 83, 84].forEach((m, i) => light(MENORAH.first + i * MENORAH.step, m));
+    const flare = at + MENORAH.flare;
+    for (const m of [84, 88, 91]) this.bell(hz(m), flare, 1.3, 0.16);
+    [96, 100, 103, 108].forEach((m, i) => this.bell(hz(m), flare + 0.12 + i * 0.06, 0.8, 0.07));
+    for (const m of [60, 64, 67]) this.brass(hz(m), flare, 0.9, 0.07);
+  }
+
+  /** WHOOSH, crackling flames and two crunchy power chords. */
+  private onFire(at: number) {
+    this.noiseHit(at, 0.5, 1.4, { type: "bandpass", freq: 200, q: 1.2, sweepTo: 3000 }, 0.15);
+    for (let i = 0; i < 30; i++) {
+      const t = 0.3 + i * 0.077 + ((i * 37) % 10) / 250;
+      this.noiseHit(at + t, 0.025, 0.3 + ((i * 13) % 5) * 0.06, { type: "highpass", freq: 3000 });
+    }
+    this.powerChord([40, 47, 52], at + 0.45, 0.4, 0.24);
+    this.powerChord([45, 52, 57], at + 0.9, 1.3, 0.24);
+  }
+
+  /** 8-bit: the XP bar ticks up, then a power-up tune. */
+  private levelUp(at: number) {
+    for (let i = 0; i < 12; i++) this.beep(hz(60 + i * 2), at + i * 0.1, 0.05, 0.14);
+    const up = at + LEVEL_UP_AT;
+    [72, 76, 79, 84, 88, 91].forEach((m, i) => this.beep(hz(m), up + i * 0.06, 0.06, 0.16));
+    for (const m of [84, 88, 91]) this.beep(hz(m), up + 0.38, 0.45, 0.09);
+    this.beep(hz(48), up + 0.38, 0.45, 0.35, "triangle");
+  }
+
+  /** 8-bit: the letters type out, then a sad tune that sinks and wobbles. */
+  private gameOver(at: number) {
+    for (let i = 0; i < GAME_OVER_TYPING.letters; i++) {
+      this.beep(880, at + GAME_OVER_TYPING.from + i * GAME_OVER_TYPING.step, 0.03, 0.1);
+    }
+    const t = at + 1.05;
+    [67, 64, 60].forEach((m, i) => {
+      this.beep(hz(m), t + i * 0.22, 0.2, 0.2);
+      this.beep(hz(m - 12), t + i * 0.22, 0.2, 0.3, "triangle");
+    });
+    const last = t + 0.66;
+    const env = this.envelope(this.effectsBus, last, 0.2, 0.9, 0.01);
+    const o = this.osc("square", hz(55), env, last, last + 0.95);
+    o.frequency.exponentialRampToValueAtTime(hz(50), last + 0.9);
+    this.vibrato(o, last, 0.9, [6, 6], [4, 12]);
+  }
+
+  /** A swish, a slide whistle up and down, and a thud. */
+  private bananaSlip(at: number) {
+    this.noiseHit(at + 0.3, 0.35, 0.4, { type: "bandpass", freq: 1500 });
+    this.beep(500, at + BANANA.slip, 0.25, 0.22, "sine", 1800);
+    this.beep(1800, at + BANANA.slip + 0.25, 0.4, 0.22, "sine", 350);
+    const land = at + BANANA.land;
+    this.beep(140, land, 0.3, 0.8, "sine", 40);
+    this.noiseHit(land, 0.15, 0.9, { type: "lowpass", freq: 600 });
+    for (const t of [1.6, 1.85, 2.1]) this.beep(2600, at + t, 0.09, 0.06, "sine", 3600);
+  }
+
+  /** It squeaks up, then the air rushes out in a wandering squeal, and it lands with a flop. */
+  private balloonDeflate(at: number) {
+    this.beep(300, at, 0.2, 0.08, "sine", 700);
+    const start = at + BALLOON.letGo;
+    const length = BALLOON.flop - BALLOON.letGo - 0.1;
+    const ctx = this.ctx!;
+    const f = ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = 1400;
+    f.Q.value = 0.8;
+    f.connect(this.envelope(this.effectsBus, start, 0.6, length, 0.03));
+    const o = this.osc("sawtooth", 800, f, start, start + length + 0.05);
+    o.frequency.setValueCurveAtTime(new Float32Array([800, 1150, 650, 1000, 520, 900, 600, 760, 420, 380]), start, length);
+    this.vibrato(o, start, length, [18, 9], [60, 30]);
+    const flop = at + BALLOON.flop;
+    this.beep(180, flop, 0.2, 0.35, "sine", 60);
+    this.noiseHit(flop, 0.1, 0.4, { type: "lowpass", freq: 800 });
+  }
+
+  /** Gurgling water with bubbles, then a glug, glug. */
+  private drainGurgle(at: number) {
+    const ctx = this.ctx!;
+    const start = at + 0.4;
+    const length = DRAIN.gone - 0.4;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = 4;
+    f.frequency.value = 500;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 7;
+    const depth = ctx.createGain();
+    depth.gain.value = 250;
+    lfo.connect(depth);
+    depth.connect(f.frequency);
+    src.connect(f);
+    f.connect(this.envelope(this.effectsBus, start, 2.4, length, 0.2));
+    src.start(start);
+    src.stop(start + length + 0.3);
+    lfo.start(start);
+    lfo.stop(start + length + 0.3);
+    [400, 650, 500, 820, 450, 700, 560, 900, 480, 760, 520, 640, 430, 880].forEach((freq, i) =>
+      this.beep(freq, at + DRAIN.from - 0.35 + i * 0.12 + (i % 3) * 0.02, 0.05, 0.18, "sine", freq * 1.8),
+    );
+    for (const t of [DRAIN.gone + 0.05, DRAIN.gone + 0.25]) this.beep(320, at + t, 0.18, 0.35, "sine", 90);
+  }
+
+  /** A note that sags and warbles as it melts, with drips and a splat. */
+  private meltDown(at: number) {
+    const start = at + 0.6;
+    const env = this.envelope(this.effectsBus, start, 0.38, 2.1, 0.1);
+    const o = this.osc("triangle", 660, env, start, start + 2.25);
+    o.frequency.exponentialRampToValueAtTime(220, start + 2.0);
+    this.vibrato(o, start, 2.0, [5, 8], [5, 30]);
+    for (const t of MELT_DRIPS) this.beep(1300, at + t + 0.1, 0.07, 0.25, "sine", 600);
+    this.noiseHit(at + MELT_SPLAT, 0.2, 0.7, { type: "lowpass", freq: 900 });
   }
 }
 
