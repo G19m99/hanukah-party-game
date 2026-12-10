@@ -159,8 +159,17 @@
 
 /* ---------- Board ---------- */
 
+/* The board, and beside it the first card's photo while the second is being picked */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 2.5vw;
+}
+
 .board-area {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: grid;
   place-items: center;
@@ -599,4 +608,104 @@
   margin: 0;
   font-size: 3.2vh;
   color: var(--muted);
+}
+
+/* ---------- Spotlight: the face-up photos, big enough for the room ---------- */
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 4vh 4vw;
+  background: rgba(6, 10, 40, 0.78);
+  pointer-events: none;
+  animation: spot-fade 0.35s 0.55s both;
+}
+
+.spot-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--cream);
+  padding: 1.6vh 1.6vh 0;
+  border-radius: 2.4vh;
+  box-shadow:
+    0 0 0 0.7vh var(--gold),
+    0 0 7vh rgba(255, 207, 107, 0.6),
+    0 2vh 5vh rgba(6, 10, 40, 0.667);
+  animation: spot-in 0.55s 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.spot-photo img {
+  display: block;
+  width: auto;
+  height: 76vh;
+  max-width: 88vw;
+  object-fit: contain;
+  border-radius: 1.4vh;
+}
+
+.spotlight.two .spot-photo img {
+  height: 70vh;
+  max-width: 43vw;
+}
+
+/* One card up: its photo on the left, the board still in full view on the right */
+.peek {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.peek .spot-photo img {
+  height: 58vh;
+  max-width: 36vw;
+}
+
+.spot-photo figcaption {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 5vh;
+  line-height: 1;
+  color: var(--ink);
+  padding: 1vh 3vh 1.2vh;
+}
+
+.spot-photo.matched {
+  box-shadow:
+    0 0 0 0.9vh var(--team-color),
+    0 0 7vh color-mix(in srgb, var(--team-color) 60%, transparent),
+    0 2vh 5vh rgba(6, 10, 40, 0.667);
+}
+
+.spot-photo.matched figcaption {
+  background: var(--team-color);
+  border-radius: 1vh;
+  margin: 1vh 0 1.4vh;
+  padding: 0.6vh 3vh;
+}
+
+@keyframes spot-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

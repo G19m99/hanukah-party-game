@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { GameState } from "../admin/Admin";
 import Board from "./Board";
+import Spotlight from "./Spotlight";
 import Wheel from "./Wheel";
 import Winner from "./Winner";
 import Menorah from "./Menorah";
@@ -123,7 +124,10 @@ function Game({ state }: { state: GameState }) {
 
       <div className={`turn-banner team-${game.currentTeam} ${banner ? "show" : ""}`}>{banner ?? "\u00a0"}</div>
 
-      <Board state={state} />
+      <div className="stage">
+        <Spotlight state={state} />
+        <Board state={state} />
+      </div>
 
       {flash && (
         <div className={`flash ${flash} team-${game.currentTeam}`}>
