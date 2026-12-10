@@ -1,0 +1,77 @@
+.sign-in {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 20px;
+}
+
+.sign-in-menorah {
+  height: 150px;
+}
+
+.sign-in-card {
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--night-line);
+}
+
+.sign-in-card h1 {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  margin: 0;
+}
+
+.sign-in-card p {
+  margin: 0;
+}
+
+.sign-in-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.sign-in-card input {
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: rgba(10, 16, 60, 0.45);
+  border: 1px solid var(--night-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.sign-in-card input:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+
+.sign-in-card .hint {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.sign-in-card .warn {
+  color: #ffb3a7;
+}
+
+.sign-in-card button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sign-in-card button:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}

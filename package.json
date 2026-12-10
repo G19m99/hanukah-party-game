@@ -1,0 +1,36 @@
+{
+  "name": "party-game",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "run-p -r dev:frontend dev:backend",
+    "dev:frontend": "vite --open /admin",
+    "dev:backend": "convex dev",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "deploy": "convex deploy -y --cmd \"npm run build\" && npx -y wrangler@4 deploy",
+    "preview": "npm run build && wrangler dev"
+  },
+  "dependencies": {
+    "@convex-dev/auth": "^2.1.0",
+    "canvas-confetti": "^1.9.4",
+    "convex": "^1.51.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "convex-test": "^0.0.76",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
+  }
+}

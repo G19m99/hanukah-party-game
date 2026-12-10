@@ -1,0 +1,74 @@
+:root {
+  /* Chanukah night */
+  --night: #2b3a94;
+  --night-deep: #131b57;
+  --night-line: #4457c2;
+  --panel: rgba(255, 255, 255, 0.07);
+  /* Gelt */
+  --gold: #f7c548;
+  --gold-light: #ffe596;
+  --gold-dark: #c88d16;
+  --gold-ink: #6b4300;
+  /* Foil wrapper on card backs */
+  --foil: #3d5bdc;
+  --foil-dark: #2840ae;
+  /* Candle */
+  --flame: #ff9f43;
+  --cream: #fff6e6;
+  --ink: #2b1d0e;
+  /* Teams: latkes gold, sufganiyot jelly pink */
+  --team0: #f7c548;
+  --team1: #ff7eb0;
+  --text: #fff6e6;
+  --muted: #b9c3f3;
+  --display: "Fredoka", "Trebuchet MS", sans-serif;
+  --body: "Fredoka", "Trebuchet MS", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--body);
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 108%, rgba(255, 159, 67, 0.28), transparent 70%),
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 83% 12%, rgba(255, 255, 255, 0.45) 0 1px, transparent 2px),
+    radial-gradient(circle at 68% 34%, rgba(255, 255, 255, 0.35) 0 1px, transparent 2px),
+    radial-gradient(circle at 27% 62%, rgba(255, 255, 255, 0.3) 0 1px, transparent 2px),
+    radial-gradient(circle at 91% 71%, rgba(255, 255, 255, 0.35) 0 1px, transparent 2px),
+    radial-gradient(circle at 46% 9%, rgba(255, 255, 255, 0.4) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 30%, var(--night) 0%, var(--night-deep) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flicker {
+    animation: none !important;
+  }
+}

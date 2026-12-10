@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Static site on Cloudflare Workers. URL: https://chanukah-match-de41f7.gershymenzer.workers.dev
+  "name": "chanukah-match-de41f7",
+  "compatibility_date": "2026-12-07",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    // /admin and /display are client-side routes → serve index.html
+    "not_found_handling": "single-page-application"
+  }
+}

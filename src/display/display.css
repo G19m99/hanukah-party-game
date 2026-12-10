@@ -1,0 +1,602 @@
+.display {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6vh 2.5vw 2.5vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.team-0 {
+  --team-color: var(--team0);
+}
+
+.team-1 {
+  --team-color: var(--team1);
+}
+
+/* ---------- Candle flicker (shared by every menorah) ---------- */
+
+.flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0% {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  40% {
+    transform: scale(0.94, 1.06) rotate(1.5deg);
+  }
+  100% {
+    transform: scale(1.04, 0.95) rotate(-1deg);
+  }
+}
+
+/* ---------- Scoreboard ---------- */
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 2vw;
+}
+
+.title-block {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-block h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 3.6vh;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.header-menorah {
+  height: 13vh;
+  margin: -0.5vh 0 0;
+}
+
+.progress {
+  color: var(--muted);
+  font-size: 1.8vh;
+}
+
+.team-panel {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.2vw;
+  padding: 1vh 1.2vw 1vh 2vw;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 0.35vh solid color-mix(in srgb, var(--team-color) 45%, transparent);
+  transition:
+    background 0.4s,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.4s;
+}
+
+.team-panel.team-0 {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.team-panel.team-1 {
+  grid-column: 3;
+  justify-self: end;
+  flex-direction: row-reverse;
+  padding: 1vh 2vw 1vh 1.2vw;
+}
+
+.team-panel.active {
+  background: var(--team-color);
+  border-color: var(--team-color);
+  color: var(--ink);
+  transform: scale(1.06);
+  box-shadow: 0 0 4vh color-mix(in srgb, var(--team-color) 55%, transparent);
+}
+
+.tp-name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 3.4vh;
+  color: var(--team-color);
+}
+
+.team-panel.active .tp-name {
+  color: var(--ink);
+}
+
+.tp-score {
+  display: grid;
+  place-items: center;
+  min-width: 8vh;
+  height: 8vh;
+  padding: 0 1vh;
+  border-radius: 999px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 5vh;
+  color: var(--gold-ink);
+  background: radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, var(--gold-dark));
+  box-shadow:
+    inset 0 0 0 0.4vh var(--gold-dark),
+    inset 0 0 0 0.7vh var(--gold-light);
+}
+
+/* ---------- Turn banner ---------- */
+
+.turn-banner {
+  align-self: center;
+  margin: 0.6vh 0 1.2vh;
+  padding: 0.5vh 2.4vw;
+  border-radius: 999px;
+  font-size: 3vh;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--team-color);
+  opacity: 0;
+  transform: translateY(-1vh) scale(0.95);
+  transition:
+    opacity 0.3s,
+    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.turn-banner.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Board ---------- */
+
+.board-area {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.board {
+  display: grid;
+}
+
+.card {
+  perspective: 1400px;
+  transform: rotate(var(--tilt));
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.card.revealed {
+  transform: rotate(0deg) scale(1.1);
+  z-index: 2;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.card-inner.up {
+  transform: rotateY(180deg);
+}
+
+.card-back,
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: calc(var(--card-w) * 0.12);
+  box-shadow: 0 0.8vh 1.6vh rgba(6, 10, 40, 0.45);
+}
+
+/* Blue foil wrapper with a gold gelt coin */
+.card-back {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.22) 45%, transparent 60%),
+    repeating-linear-gradient(45deg, transparent 0 calc(var(--card-w) * 0.08), rgba(255, 255, 255, 0.05) 0 calc(var(--card-w) * 0.16)),
+    linear-gradient(160deg, var(--foil), var(--foil-dark));
+}
+
+.card-back::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--card-w) * 0.05);
+  border: max(2px, calc(var(--card-w) * 0.014)) dashed rgba(255, 255, 255, 0.35);
+  border-radius: calc(var(--card-w) * 0.08);
+}
+
+.gelt {
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 50%, var(--gold-dark));
+  box-shadow:
+    inset 0 0 0 calc(var(--card-w) * 0.025) var(--gold-dark),
+    inset 0 0 0 calc(var(--card-w) * 0.045) var(--gold-light),
+    0 calc(var(--card-w) * 0.03) calc(var(--card-w) * 0.06) rgba(6, 10, 40, 0.4);
+}
+
+.gelt span {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: calc(var(--card-w) * 0.34);
+  line-height: 1;
+  color: var(--gold-ink);
+  text-shadow: 0 calc(var(--card-w) * 0.008) 0 var(--gold-light);
+}
+
+/* Face up: a rounded snapshot */
+.card-face {
+  transform: rotateY(180deg);
+  background: var(--cream);
+  padding: calc(var(--card-w) * 0.07);
+  display: flex;
+  flex-direction: column;
+}
+
+.print {
+  aspect-ratio: 1;
+  border-radius: calc(var(--card-w) * 0.07);
+  background: #dfe5ff;
+  overflow: hidden;
+}
+
+.print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.print-number {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: calc(var(--card-w) * 0.14);
+  color: var(--ink);
+}
+
+.card.revealed .card-face {
+  box-shadow:
+    0 0 0 max(3px, calc(var(--card-w) * 0.035)) var(--gold),
+    0 0 4vh rgba(255, 207, 107, 0.6);
+}
+
+.card.matched .card-face {
+  box-shadow: 0 0 0 max(3px, calc(var(--card-w) * 0.04)) var(--team-color);
+}
+
+.card.matched .print-number {
+  color: var(--ink);
+  background: var(--team-color);
+  margin: calc(var(--card-w) * 0.05) calc(var(--card-w) * -0.07) calc(var(--card-w) * -0.07);
+  border-radius: 0 0 calc(var(--card-w) * 0.12) calc(var(--card-w) * 0.12);
+}
+
+/* ---------- Outcome flash ---------- */
+
+.flash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.flash span {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15vh;
+  padding: 1vh 5vw 2vh;
+  border-radius: 999px;
+  animation: pop 2.2s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.flash.match span {
+  background: var(--team-color);
+  color: var(--ink);
+  box-shadow: 0 0 8vh color-mix(in srgb, var(--team-color) 60%, transparent);
+}
+
+.flash.miss span {
+  background: rgba(19, 27, 87, 0.9);
+  color: var(--cream);
+  font-size: 12vh;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4) rotate(-6deg);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Wheel ---------- */
+
+.wheel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(15, 21, 70, 0.86);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+}
+
+.wheel-wrap {
+  position: relative;
+  width: min(78vh, 55vw);
+  aspect-ratio: 1;
+}
+
+.wheel {
+  width: 100%;
+  height: 100%;
+  transition-property: transform;
+  filter: drop-shadow(0 2vh 4vh rgba(0, 0, 0, 0.45));
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6vh;
+  z-index: 2;
+  filter: drop-shadow(0 0.5vh 0.8vh rgba(0, 0, 0, 0.45));
+}
+
+.seg {
+  stroke: var(--night-deep);
+  stroke-width: 4;
+}
+
+.seg-0 {
+  fill: var(--team-color);
+}
+
+.seg-1 {
+  fill: var(--cream);
+}
+
+.seg-2 {
+  fill: color-mix(in srgb, var(--team-color) 50%, var(--cream));
+}
+
+.seg-text {
+  font-family: var(--body);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.hub {
+  fill: var(--gold);
+  stroke: var(--gold-dark);
+  stroke-width: 5;
+}
+
+.hub-ring {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 3;
+}
+
+.hub-star {
+  fill: none;
+  stroke: var(--gold-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.wheel-result {
+  display: flex;
+  flex-direction: column;
+  max-width: 34vw;
+  opacity: 0;
+  transform: translateX(-3vw) scale(0.9);
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.wheel-result.show {
+  opacity: 1;
+  transform: none;
+}
+
+.wheel-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 13vh;
+  line-height: 1;
+  color: var(--team-color);
+  overflow-wrap: anywhere;
+}
+
+.wheel-sub {
+  font-size: 4.5vh;
+  font-weight: 500;
+}
+
+/* ---------- Winner ---------- */
+
+.winner-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(15, 21, 70, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  --team-color: var(--gold);
+}
+
+.winner-overlay.team-0 {
+  --team-color: var(--team0);
+}
+
+.winner-overlay.team-1 {
+  --team-color: var(--team1);
+}
+
+.winner-menorah {
+  height: 20vh;
+}
+
+.winner-kicker {
+  margin: 1vh 0 0;
+  font-size: 5vh;
+  font-weight: 500;
+  color: var(--gold-light);
+}
+
+.winner-name {
+  margin: 0 0 4vh;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 16vh;
+  line-height: 1.05;
+  color: var(--team-color);
+  animation: pop-in 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+.winner-scores {
+  display: flex;
+  gap: 8vw;
+}
+
+.winner-scores div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+}
+
+.ws-name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 4vh;
+  color: var(--team-color);
+}
+
+.ws-score {
+  display: grid;
+  place-items: center;
+  min-width: 13vh;
+  height: 13vh;
+  padding: 0 2vh;
+  border-radius: 999px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 8vh;
+  color: var(--gold-ink);
+  background: radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, var(--gold-dark));
+  box-shadow:
+    inset 0 0 0 0.6vh var(--gold-dark),
+    inset 0 0 0 1vh var(--gold-light);
+}
+
+/* ---------- Splash (setup phase) ---------- */
+
+.splash {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vh;
+  padding: 4vh 4vw;
+}
+
+.splash-menorah {
+  height: 26vh;
+}
+
+.splash-title {
+  margin: 0 0 3vh;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 11vh;
+  line-height: 1;
+  text-align: center;
+}
+
+.splash-teams {
+  display: flex;
+  gap: 8vw;
+}
+
+.splash-team {
+  min-width: 26vw;
+  padding: 2.5vh 2.5vw;
+  border-radius: 4vh;
+  background: var(--panel);
+  border: 0.4vh solid color-mix(in srgb, var(--team-color) 60%, transparent);
+}
+
+.splash-team h2 {
+  margin: 0 0 1.5vh;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 5.5vh;
+  color: var(--team-color);
+}
+
+.splash-team ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 3vw;
+  font-size: 3.2vh;
+  line-height: 1.5;
+}
+
+.splash-note {
+  margin: 0;
+  font-size: 3.2vh;
+  color: var(--muted);
+}
