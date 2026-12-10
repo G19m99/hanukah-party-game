@@ -6,12 +6,16 @@ import Board from "./Board";
 import Spotlight from "./Spotlight";
 import Wheel from "./Wheel";
 import Winner from "./Winner";
+import Celebration from "./Celebration";
+import { sceneFor, type Scene } from "./celebrations";
+import { createSayings, type Outcome } from "./reactions";
 import Menorah from "./Menorah";
 import { candlesLit } from "./candles";
-import { WINNER_DELAY_MS } from "./motion";
+import { CELEBRATION_MS, OUTCOME_DELAY_MS, WINNER_DELAY_MS } from "./motion";
 import "./display.css";
 
 type WheelRun = { seq: number; names: string[]; targetIndex: number; team: number };
+type Party = { seq: number; kind: Scene; outcome: Outcome; saying: string; team: number };
 
 function Splash({ state }: { state: GameState }) {
   const { game, players } = state;
@@ -69,19 +73,34 @@ function Game({ state }: { state: GameState }) {
     }
   }, [wheel, wheelLanded, game.revealed.length, game.turn]);
 
-  // --- Outcome flash: only on the transition into "result" ---
-  const prevTurn = useRef(game.turn);
-  const [flash, setFlash] = useState<"match" | "miss" | null>(null);
+  // --- Celebration: for each new result, the scene the game picked, with a fresh saying. It starts
+  // when the photo shows, with the MC laptop's jingle, and is gone before the game moves on. ---
+  const seenResult = useRef(game.resultSeq ?? 0);
+  const [sayings] = useState(() => createSayings(Math.random));
+  const [party, setParty] = useState<Party | null>(null);
   useEffect(() => {
-    const was = prevTurn.current;
-    prevTurn.current = game.turn;
-    if (game.turn === "result" && was !== "result" && game.lastOutcome) {
-      setFlash(game.lastOutcome);
-      const t = setTimeout(() => setFlash(null), 2200);
-      return () => clearTimeout(t);
+    const seq = game.resultSeq ?? 0;
+    if (seq <= seenResult.current) {
+      // Next or Undo during the celebration: take it down with the cards.
+      if (game.turn !== "result") setParty(null);
+      return;
     }
-    if (game.turn !== "result") setFlash(null);
-  }, [game.turn, game.lastOutcome]);
+    seenResult.current = seq;
+    if (game.turn !== "result" || !game.lastOutcome) return;
+    const next: Party = {
+      seq,
+      kind: sceneFor(game.lastOutcome, game.celebration),
+      outcome: game.lastOutcome,
+      saying: sayings.draw(game.lastOutcome),
+      team: game.currentTeam,
+    };
+    const show = setTimeout(() => setParty(next), OUTCOME_DELAY_MS);
+    const hide = setTimeout(() => setParty((p) => (p?.seq === seq ? null : p)), CELEBRATION_MS);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [game.resultSeq, game.turn, game.lastOutcome, game.celebration, game.currentTeam, sayings]);
 
   // --- Winner: short pause after the final pair so everyone sees it ---
   const [showWinner, setShowWinner] = useState(game.phase === "finished");
@@ -102,7 +121,7 @@ function Game({ state }: { state: GameState }) {
       : null;
 
   return (
-    <div className="display">
+    <div className={`display ${party?.kind === "glitch" ? "glitching" : ""}`}>
       <header className="scoreboard">
         {[0, 1].map((t) => (
           <div
@@ -129,10 +148,14 @@ function Game({ state }: { state: GameState }) {
         <Board state={state} />
       </div>
 
-      {flash && (
-        <div className={`flash ${flash} team-${game.currentTeam}`}>
-          <span>{flash === "match" ? "Mazel tov!" : "Oy vey!"}</span>
-        </div>
+      {party && (
+        <Celebration
+          key={party.seq}
+          kind={party.kind}
+          outcome={party.outcome}
+          saying={party.saying}
+          team={party.team}
+        />
       )}
 
       {wheel && (

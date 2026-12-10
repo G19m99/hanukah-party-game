@@ -35,6 +35,7 @@ export function useGameSounds(state: GameState | null | undefined) {
       resultSeq: game.resultSeq ?? 0,
       revealed: game.revealed.length,
       lastOutcome: game.lastOutcome,
+      celebration: game.celebration,
     };
     const cues = soundCues(prev.current, next);
     prev.current = next;

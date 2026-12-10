@@ -16,6 +16,8 @@ export default defineSchema({
     currentTeam: v.number(),
     turn: v.union(v.literal("spin"), v.literal("pick"), v.literal("result")),
     lastOutcome: v.optional(v.union(v.literal("match"), v.literal("miss"))),
+    // Which party moment plays for the latest result (see CELEBRATIONS in logic.ts).
+    celebration: v.optional(v.string()),
     currentPlayerId: v.optional(v.id("players")),
     spinSeq: v.number(),
     resultSeq: v.optional(v.number()),

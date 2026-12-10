@@ -1,0 +1,1520 @@
+/*
+ * Party celebrations after each result (Celebration.tsx). A scene runs for --scene (3.15 s) from
+ * the moment the photo shows. Times below are seconds into the scene, and match the jingles in
+ * src/sound/engine.ts and the times in celebrations.ts.
+ */
+
+.celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+}
+
+.celebration .headline {
+  position: relative;
+  z-index: 3;
+  order: 2;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15vh;
+  line-height: 1.15;
+  padding: 1vh 5vw 2vh;
+  border-radius: 999px;
+  animation: cel-pop var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.celebration.match .headline {
+  background: var(--team-color);
+  color: var(--ink);
+  box-shadow: 0 0 8vh color-mix(in srgb, var(--team-color) 60%, transparent);
+}
+
+.celebration.miss .headline {
+  background: rgba(19, 27, 87, 0.92);
+  color: var(--cream);
+  font-size: 12vh;
+}
+
+.celebration .tag {
+  position: relative;
+  z-index: 3;
+  order: 1;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 8vh;
+  line-height: 1;
+}
+
+.piece {
+  position: absolute;
+  display: block;
+  font-style: normal;
+  line-height: 1;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+}
+
+/* Flies off in a burst (--dx, --dy), then falls (coins and confetti) */
+@keyframes burst {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 0; /* hidden while it waits to fire */
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  3% {
+    opacity: 1;
+  }
+  32% {
+    transform: translate(calc(var(--dx) * 0.6), var(--dy)) rotate(calc(var(--spin) * 0.3)) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 120vh)) rotate(var(--spin)) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  0% {
+    transform: scale(0) rotate(-40deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.2) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cel-pop {
+  0% {
+    transform: scale(0.4) rotate(-6deg);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  12%,
+  88% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes cel-out {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Money rain ---------- */
+
+.piece.bill {
+  animation-name: bill-fall;
+}
+
+@keyframes bill-fall {
+  0% {
+    transform: translateY(0) rotate(calc(var(--spin) * -1));
+  }
+  25% {
+    transform: translateY(32vh) rotate(var(--spin));
+  }
+  50% {
+    transform: translateY(64vh) rotate(calc(var(--spin) * -1));
+  }
+  75% {
+    transform: translateY(96vh) rotate(var(--spin));
+  }
+  100% {
+    transform: translateY(128vh) rotate(calc(var(--spin) * -1));
+  }
+}
+
+.cel-money .tag {
+  padding: 1.2vh 3vw;
+  border-radius: 2vh;
+  background: #3fbf6a;
+  color: #fff;
+  border: 0.6vh dashed rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1vh 3vh rgba(6, 10, 40, 0.45);
+  rotate: -7deg;
+  animation: stamp var(--scene) both;
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(3);
+    opacity: 0;
+  }
+  6% {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  9%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Jackpot: reels stop at 0.9, 1.2 and 1.5 s ---------- */
+
+.slot {
+  position: relative;
+  z-index: 3;
+  order: 1;
+  display: flex;
+  gap: 1.2vw;
+  padding: 2vh 1.6vw;
+  border-radius: 3vh;
+  background: linear-gradient(#d4213d, #7a0a1c);
+  border: 0.8vh solid var(--gold);
+  box-shadow:
+    0 0 6vh rgba(255, 200, 60, 0.5),
+    inset 0 0 0 0.4vh var(--gold-light);
+  animation:
+    slot-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    cel-out var(--scene) both;
+}
+
+@keyframes slot-in {
+  from {
+    transform: translateY(-60vh);
+  }
+}
+
+.reel {
+  width: 17vh;
+  height: 17vh;
+  overflow: hidden;
+  border-radius: 1.6vh;
+  background: linear-gradient(#fff, #f3e9cf 50%, #fff);
+  box-shadow:
+    inset 0 1.4vh 1.6vh rgba(0, 0, 0, 0.35),
+    inset 0 -1.4vh 1.6vh rgba(0, 0, 0, 0.35);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  animation: reel-spin 0.9s cubic-bezier(0.2, 0.5, 0.3, 1) both;
+}
+
+.reel:nth-child(2) .strip {
+  animation-duration: 1.2s;
+}
+
+.reel:nth-child(3) .strip {
+  animation-duration: 1.5s;
+}
+
+.strip b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 17vh;
+  font-size: 11vh;
+  font-weight: 400;
+}
+
+@keyframes reel-spin {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% + 17vh));
+  }
+}
+
+.cel-jackpot .tag {
+  order: 0;
+  color: var(--gold-light);
+  text-shadow:
+    0 0 2vh var(--gold),
+    0 0.5vh 0 var(--gold-dark);
+  animation:
+    jackpot-tag var(--scene) both,
+    jackpot-lights 0.3s 1.5s steps(1) 5;
+}
+
+/* Lights up when the third reel stops */
+@keyframes jackpot-tag {
+  0%,
+  47% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  54%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes jackpot-lights {
+  0% {
+    color: #fff;
+  }
+  50% {
+    color: var(--gold);
+  }
+}
+
+.cel-jackpot .headline {
+  font-size: 12vh;
+  animation: jackpot-headline var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes jackpot-headline {
+  0%,
+  48% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  60%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.piece.coin {
+  width: 1em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 50%, var(--gold-dark));
+  box-shadow:
+    inset 0 0 0 0.07em var(--gold-dark),
+    inset 0 0 0 0.14em var(--gold-light),
+    0 0.1em 0.2em rgba(6, 10, 40, 0.4);
+  z-index: 4;
+  animation-name: burst;
+}
+
+/* ---------- Disco: 124 beats a minute, one beat every 0.484 s ---------- */
+
+.disco-wash {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: overlay;
+  /* About two colour changes a second: lively, but well under the rate that bothers people with photosensitivity */
+  animation: disco-wash var(--scene) steps(1, end) both;
+}
+
+@keyframes disco-wash {
+  0% {
+    background: transparent;
+  }
+  12% {
+    background: rgba(255, 60, 200, 0.45);
+  }
+  27% {
+    background: rgba(40, 220, 255, 0.45);
+  }
+  43% {
+    background: rgba(255, 220, 40, 0.4);
+  }
+  58% {
+    background: rgba(150, 80, 255, 0.5);
+  }
+  74% {
+    background: rgba(255, 60, 200, 0.45);
+  }
+  90%,
+  100% {
+    background: transparent;
+  }
+}
+
+.beams {
+  position: absolute;
+  top: 12vh;
+  left: 50%;
+  animation: cel-out var(--scene) both;
+}
+
+.beams i {
+  position: absolute;
+  left: -6vw;
+  top: 0;
+  width: 12vw;
+  height: 130vh;
+  transform-origin: 50% 0;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), transparent 80%);
+  mix-blend-mode: screen;
+  animation: beam-sweep 1.94s 0.35s ease-in-out infinite alternate both;
+}
+
+.beams i:nth-child(1) {
+  --from: -70deg;
+  --to: -20deg;
+}
+
+.beams i:nth-child(1),
+.beams i:nth-child(3) {
+  background: linear-gradient(to bottom, rgba(255, 90, 210, 0.55), transparent 80%);
+}
+
+.beams i:nth-child(2),
+.beams i:nth-child(4) {
+  background: linear-gradient(to bottom, rgba(80, 230, 255, 0.5), transparent 80%);
+}
+
+.beams i:nth-child(2) {
+  --from: -25deg;
+  --to: 30deg;
+}
+
+.beams i:nth-child(3) {
+  --from: 20deg;
+  --to: -35deg;
+}
+
+.beams i:nth-child(4) {
+  --from: 70deg;
+  --to: 15deg;
+}
+
+@keyframes beam-sweep {
+  from {
+    transform: rotate(var(--from));
+    opacity: 0.2;
+  }
+  to {
+    transform: rotate(var(--to));
+    opacity: 0.85;
+  }
+}
+
+.mirror-ball {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation:
+    ball-drop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both,
+    ball-swing 0.968s 0.45s ease-in-out infinite alternate,
+    cel-out var(--scene) both;
+}
+
+.mirror-ball::before {
+  content: "";
+  width: 0.4vh;
+  height: 6vh;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.mirror-ball span {
+  font-size: 14vh;
+  line-height: 1;
+  margin-top: -1.5vh;
+}
+
+@keyframes ball-drop {
+  from {
+    translate: 0 -30vh;
+  }
+}
+
+@keyframes ball-swing {
+  from {
+    rotate: -9deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+
+.dancers {
+  position: absolute;
+  left: 0;
+  bottom: 1vh;
+  width: 100%;
+  height: 20vh;
+  animation:
+    conga var(--scene) linear both,
+    cel-out var(--scene) both;
+}
+
+@keyframes conga {
+  from {
+    transform: translateX(-62vw);
+  }
+  to {
+    transform: translateX(78vw);
+  }
+}
+
+.dancer {
+  position: absolute;
+  bottom: 0;
+  font-size: 17vh;
+  line-height: 1;
+  animation: dance 0.484s ease-in-out infinite alternate;
+}
+
+.dancer:nth-child(1) {
+  left: 0;
+}
+
+.dancer:nth-child(2) {
+  left: 13vw;
+  scale: -1 1;
+  animation-delay: -0.484s;
+}
+
+.dancer:nth-child(3) {
+  left: 26vw;
+}
+
+.dancer:nth-child(4) {
+  left: 39vw;
+  scale: -1 1;
+  animation-delay: -0.484s;
+}
+
+.dancer:nth-child(5) {
+  left: 52vw;
+}
+
+@keyframes dance {
+  from {
+    translate: 0 0;
+    rotate: -10deg;
+  }
+  to {
+    translate: 0 -3vh;
+    rotate: 10deg;
+  }
+}
+
+.piece.sparkle {
+  animation-name: twinkle;
+}
+
+.cel-disco .headline {
+  animation:
+    cel-pop var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    beat 0.484s 0.45s ease-out infinite;
+}
+
+@keyframes beat {
+  0% {
+    scale: 1.07;
+  }
+  60%,
+  100% {
+    scale: 1;
+  }
+}
+
+/* ---------- Air horns: blasts at 0, 0.28 and 0.56 s (the last one long) ---------- */
+
+.horn {
+  position: absolute;
+  bottom: 3vh;
+  font-size: 24vh;
+  line-height: 1;
+  animation:
+    horn-blast var(--scene) both,
+    cel-out var(--scene) both;
+}
+
+/* The horn's bell points up and to the right: flip the right-hand one so both blast at the middle */
+.horn.left {
+  left: 2vw;
+  transform-origin: 50% 80%;
+}
+
+.horn.right {
+  right: 2vw;
+  transform: scaleX(-1);
+  transform-origin: 50% 80%;
+}
+
+@keyframes horn-blast {
+  0% {
+    scale: 0.4;
+  }
+  3% {
+    scale: 1.25;
+  }
+  7% {
+    scale: 1;
+  }
+  9% {
+    scale: 1.25;
+  }
+  15% {
+    scale: 1;
+  }
+  18% {
+    scale: 1.32;
+  }
+  30% {
+    scale: 1.24;
+  }
+  40% {
+    scale: 1.3;
+  }
+  47% {
+    scale: 1;
+  }
+}
+
+.piece.confetti {
+  width: 0.55em;
+  height: 1em;
+  border-radius: 0.1em;
+  background: hsl(var(--hue) 90% 62%);
+  animation-name: burst;
+}
+
+.cel-airhorn .tag {
+  font-size: 11vh;
+  color: var(--gold-light);
+  text-shadow:
+    0 0.6vh 0 var(--gold-dark),
+    0 0 4vh rgba(255, 200, 60, 0.7);
+  animation: slam var(--scene) both;
+}
+
+.cel-airhorn .headline {
+  animation: slam var(--scene) both;
+}
+
+@keyframes slam {
+  0%,
+  17% {
+    transform: scale(3);
+    opacity: 0;
+  }
+  21% {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  25%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Rocket: crosses the screen from 0.1 to 1.4 s ---------- */
+
+.rocket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  font-size: 18vh;
+  line-height: 1;
+  rotate: 15deg;
+  animation: rocket-fly 1.3s 0.1s linear both;
+}
+
+@keyframes rocket-fly {
+  from {
+    transform: translate(-10vw, 105vh);
+  }
+  to {
+    transform: translate(110vw, -20vh);
+  }
+}
+
+.piece.puff {
+  animation-name: puff;
+}
+
+@keyframes puff {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  10% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-3vw, 3vh) scale(1.8);
+    opacity: 0;
+  }
+}
+
+.piece.star {
+  animation-name: twinkle;
+}
+
+.moon {
+  position: absolute;
+  right: 6vw;
+  top: 4vh;
+  font-size: 16vh;
+  line-height: 1;
+  animation:
+    moon-rise 0.6s 1.25s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    cel-out var(--scene) both;
+}
+
+@keyframes moon-rise {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+.cel-rocket .tag {
+  color: var(--cream);
+  text-shadow: 0 0 3vh rgba(160, 200, 255, 0.9);
+  animation: moon-tag var(--scene) both;
+}
+
+/* Pops up as the rocket reaches the moon */
+@keyframes moon-tag {
+  0%,
+  42% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  47% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  51%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cel-rocket .headline {
+  animation: launch var(--scene) both;
+}
+
+@keyframes launch {
+  0%,
+  14% {
+    transform: translateY(80vh);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  15% {
+    opacity: 1;
+  }
+  30%,
+  88% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-12vh);
+    opacity: 0;
+  }
+}
+
+/* ---------- Fake error: a window every 0.25 s, the saying at 1.5 s ---------- */
+
+.err-stack {
+  position: absolute;
+  inset: 0;
+  animation: err-close var(--scene) both;
+}
+
+@keyframes err-close {
+  0%,
+  84% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.err-window {
+  position: absolute;
+  width: 36vw;
+  overflow: hidden;
+  font-family: Tahoma, Verdana, sans-serif;
+  color: #1c1c1c;
+  background: #ece9d8;
+  border: 0.35vh solid #1d3f9e;
+  border-radius: 1vh 1vh 0.5vh 0.5vh;
+  box-shadow: 1vh 1vh 0 rgba(6, 10, 40, 0.45);
+  animation: err-pop 0.22s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes err-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+.err-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6vh 0.8vw 0.6vh 1vw;
+  background: linear-gradient(#3c7cf2, #1546c8);
+  color: #fff;
+  font-weight: 700;
+  font-size: 2.6vh;
+}
+
+.err-title b {
+  display: grid;
+  place-items: center;
+  width: 3.4vh;
+  height: 3.4vh;
+  border: 0.2vh solid #fff;
+  border-radius: 0.5vh;
+  background: #d9442b;
+  font-size: 2.2vh;
+}
+
+.err-window p {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  margin: 0;
+  padding: 2.2vh 1.4vw 1.4vh;
+  font-size: 3.2vh;
+  line-height: 1.2;
+}
+
+.err-icon {
+  flex: none;
+  font-size: 5.5vh;
+}
+
+.err-ok {
+  display: block;
+  width: max-content;
+  margin: 0 auto 1.8vh;
+  padding: 0.5vh 3vw;
+  border: 0.25vh solid #3b3b3b;
+  border-radius: 0.6vh;
+  background: #f6f5f0;
+  box-shadow: inset 0 0 0 0.25vh #fff;
+  font-size: 2.6vh;
+}
+
+.cel-error .headline {
+  animation: error-headline var(--scene) both;
+}
+
+@keyframes error-headline {
+  0%,
+  47% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  52% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  56% {
+    transform: translateX(-3vw);
+  }
+  60% {
+    transform: translateX(3vw);
+  }
+  64% {
+    transform: translateX(-2vw);
+  }
+  68%,
+  84% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- Bonk: the hammer lands at 0.45 and 1.35 s ---------- */
+
+.hammer {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% + 14vw);
+  top: 30vh;
+  font-size: 30vh;
+  line-height: 1;
+  transform-origin: 85% 85%;
+  animation: hammer var(--scene) both;
+}
+
+@keyframes hammer {
+  0% {
+    transform: translate(40vw, -20vh) rotate(60deg);
+    opacity: 1;
+  }
+  9% {
+    transform: rotate(70deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  14% {
+    transform: rotate(-28deg);
+  }
+  17% {
+    transform: rotate(-20deg);
+  }
+  33% {
+    transform: rotate(55deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  43% {
+    transform: rotate(-28deg);
+  }
+  46% {
+    transform: rotate(-20deg);
+  }
+  60% {
+    transform: translate(0, 0) rotate(40deg);
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translate(40vw, -30vh) rotate(60deg);
+    opacity: 0;
+  }
+}
+
+.cel-bonk .headline {
+  animation:
+    cel-pop var(--scene) cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    squash var(--scene) both;
+}
+
+@keyframes squash {
+  0%,
+  13.5% {
+    scale: 1 1;
+  }
+  15% {
+    scale: 1.35 0.45;
+  }
+  22% {
+    scale: 0.9 1.15;
+  }
+  28% {
+    scale: 1.05 0.95;
+  }
+  33%,
+  42.5% {
+    scale: 1 1;
+  }
+  44% {
+    scale: 1.2 0.7;
+  }
+  50% {
+    scale: 0.95 1.05;
+  }
+  56%,
+  100% {
+    scale: 1 1;
+  }
+}
+
+.cel-bonk .tag {
+  font-size: 10vh;
+  color: #ffe14d;
+  -webkit-text-stroke: 0.5vh var(--ink);
+  paint-order: stroke fill;
+  rotate: -10deg;
+  animation: bonk-tag var(--scene) both;
+}
+
+@keyframes bonk-tag {
+  0%,
+  13.5% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  20%,
+  42.5% {
+    transform: scale(1);
+  }
+  44% {
+    transform: scale(1.4);
+  }
+  50%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Stars circling above the saying, in a flattened ring that keeps each star upright */
+.piece.dizzy {
+  top: 34% !important;
+  margin: -0.5em 0 0 -0.5em;
+  animation-name: orbit;
+}
+
+@keyframes orbit {
+  0% {
+    transform: scale(1, 0.32) rotate(var(--spin)) translateX(22vw) rotate(calc(var(--spin) * -1)) scale(1, 3.125);
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1, 0.32) rotate(calc(var(--spin) + 720deg)) translateX(22vw)
+      rotate(calc(var(--spin) * -1 - 720deg)) scale(1, 3.125);
+    opacity: 0;
+  }
+}
+
+/* ---------- Crickets ---------- */
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 22, 0.6);
+  animation: dim var(--scene) both;
+}
+
+@keyframes dim {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cricket {
+  position: absolute;
+  bottom: 6vh;
+  font-size: 12vh;
+  line-height: 1;
+  animation:
+    cricket-hop 0.7s 0.3s ease-in-out 4 both,
+    cel-out var(--scene) both;
+}
+
+.cricket.c1 {
+  left: 14vw;
+}
+
+.cricket.c2 {
+  right: 16vw;
+  scale: -1 1;
+  animation-delay: 0.65s, 0s;
+}
+
+@keyframes cricket-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: 0 -2.5vh;
+  }
+  30% {
+    translate: 0 0;
+  }
+}
+
+.piece.chirp {
+  font-family: var(--display);
+  font-style: italic;
+  color: var(--cream);
+  animation-name: chirp;
+}
+
+@keyframes chirp {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6vh);
+    opacity: 0;
+  }
+}
+
+.tumbleweed {
+  position: absolute;
+  left: 0;
+  bottom: 2vh;
+  width: 16vh;
+  height: 16vh;
+  fill: none;
+  stroke: #b98b52;
+  stroke-width: 2.2;
+  animation:
+    tumble 2.6s 0.35s linear both,
+    tumble-bounce 0.65s 0.35s ease-in-out 4 both;
+}
+
+@keyframes tumble {
+  from {
+    transform: translateX(-20vw) rotate(0deg);
+  }
+  to {
+    transform: translateX(110vw) rotate(900deg);
+  }
+}
+
+@keyframes tumble-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  45% {
+    translate: 0 -7vh;
+    animation-timing-function: ease-in;
+  }
+}
+
+.cel-crickets .tag {
+  font-size: 6vh;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--muted);
+  animation: quiet-tag var(--scene) both;
+}
+
+@keyframes quiet-tag {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  45%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cel-crickets .headline {
+  font-size: 10vh;
+  animation: cel-fade var(--scene) both;
+}
+
+@keyframes cel-fade {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Rain cloud over the guessing team's score ---------- */
+
+/* Partly above the screen, so the team's name and score show through its rain */
+.cloud-wrap {
+  position: absolute;
+  top: -6vh;
+  left: 3vw;
+  width: 26vh;
+  height: 50vh;
+  animation:
+    cloud-in-left 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both,
+    cel-out var(--scene) both;
+}
+
+.cel-raincloud.team-1 .cloud-wrap {
+  left: auto;
+  right: 4vw;
+  animation-name: cloud-in-right, cel-out;
+}
+
+@keyframes cloud-in-left {
+  from {
+    transform: translateX(-40vw);
+  }
+}
+
+@keyframes cloud-in-right {
+  from {
+    transform: translateX(40vw);
+  }
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 22vh;
+  line-height: 1;
+  animation: cloud-bob 1.2s 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes cloud-bob {
+  to {
+    translate: 0 1.2vh;
+  }
+}
+
+.piece.drop {
+  width: 0.2em;
+  height: 1em;
+  border-radius: 0.1em;
+  background: linear-gradient(rgba(170, 220, 255, 0.2), #b8e2ff);
+  box-shadow: 0 0 0.6vh rgba(160, 215, 255, 0.8);
+  animation-name: drop-fall;
+}
+
+@keyframes drop-fall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(24vh);
+    opacity: 0;
+  }
+}
+
+.cel-raincloud .headline {
+  transform-origin: 15% 50%;
+  animation: droop var(--scene) ease-out both;
+}
+
+@keyframes droop {
+  0% {
+    transform: translateY(-60vh) rotate(0deg) scale(1, 1);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+    opacity: 1;
+  }
+  17% {
+    transform: translateY(-3vh) rotate(0deg) scale(1, 1);
+  }
+  22%,
+  40% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+  }
+  70% {
+    transform: translateY(6vh) rotate(7deg) scale(1, 0.9);
+  }
+  86% {
+    transform: translateY(8vh) rotate(9deg) scale(0.98, 0.86);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14vh) rotate(11deg) scale(0.95, 0.8);
+    opacity: 0;
+  }
+}
+
+/* ---------- Glitch: the screen shakes, then powers down at 2.4 s ---------- */
+
+.display.glitching .stage,
+.display.glitching .scoreboard {
+  /* The scene's length (SCENE_S): --scene is set on the celebration, not out here */
+  animation: glitch-shake 3.15s linear both;
+}
+
+@keyframes glitch-shake {
+  0%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+  2% {
+    transform: translate(-1.5vw, 0.8vh) skewX(-4deg);
+    filter: hue-rotate(90deg);
+  }
+  5% {
+    transform: translate(1.2vw, -0.6vh);
+    filter: none;
+  }
+  9% {
+    transform: none;
+  }
+  30% {
+    transform: translate(0.8vw, 0) skewX(3deg);
+    filter: hue-rotate(-60deg) saturate(2);
+  }
+  32% {
+    transform: translate(-0.8vw, 0.4vh);
+    filter: none;
+  }
+  35%,
+  52% {
+    transform: none;
+  }
+  54% {
+    transform: translate(-1vw, -0.5vh) skewX(5deg);
+    filter: invert(1);
+  }
+  56% {
+    transform: none;
+    filter: none;
+  }
+  76% {
+    transform: none;
+    filter: none;
+  }
+  84%,
+  97% {
+    transform: scale(1, 0.96);
+    filter: brightness(0.5) saturate(0.3);
+  }
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(rgba(0, 0, 0, 0.28) 0 0.3vh, transparent 0.3vh 0.8vh);
+  animation: cel-out var(--scene) both;
+}
+
+/* Each bar shows only for its own flicker */
+.piece.bar {
+  width: 100%;
+  height: 1em;
+  opacity: 0;
+  background: hsl(var(--hue) 100% 60% / 0.55);
+  mix-blend-mode: difference;
+  animation-name: glitch-bar;
+  animation-fill-mode: none;
+  animation-timing-function: steps(3);
+}
+
+@keyframes glitch-bar {
+  0% {
+    transform: translateX(var(--dx));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(var(--dx) * -1));
+    opacity: 1;
+  }
+}
+
+.cel-glitch .tag {
+  padding: 0.6vh 2vw;
+  font-family: "Courier New", monospace;
+  font-size: 7vh;
+  color: #ff3b3b;
+  background: #000;
+  animation: glitch-text var(--scene) both;
+}
+
+.cel-glitch .headline {
+  animation: glitch-text var(--scene) both;
+}
+
+.cel-glitch .headline::before,
+.cel-glitch .headline::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  animation: rgb-split 0.6s steps(2) infinite;
+}
+
+.cel-glitch .headline::before {
+  color: #00e5ff;
+  --shift: -1vw;
+}
+
+.cel-glitch .headline::after {
+  color: #ff2bd6;
+  --shift: 1vw;
+  animation-delay: -0.3s;
+}
+
+@keyframes rgb-split {
+  0% {
+    transform: translateX(var(--shift));
+    clip-path: inset(10% 0 55% 0);
+  }
+  50% {
+    transform: translateX(calc(var(--shift) * -0.6));
+    clip-path: inset(60% 0 8% 0);
+  }
+  100% {
+    transform: translateX(var(--shift));
+    clip-path: inset(30% 0 40% 0);
+  }
+}
+
+@keyframes glitch-text {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  5% {
+    transform: scale(1.05) skewX(-12deg);
+    opacity: 1;
+  }
+  8% {
+    transform: none;
+  }
+  29% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(2vw) skewX(10deg);
+  }
+  32%,
+  76% {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+  82% {
+    transform: scale(1.4, 0.04);
+    filter: brightness(3);
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: scale(0.02, 0.02);
+    filter: brightness(3);
+    opacity: 0;
+  }
+}
+
+.crt-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.8vh;
+  background: #fff;
+  box-shadow: 0 0 3vh #fff;
+  animation: crt-off var(--scene) both;
+}
+
+@keyframes crt-off {
+  0%,
+  79% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  81% {
+    opacity: 1;
+  }
+  90% {
+    transform: scaleX(0.02);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+/* ---------- Reduced motion: just the saying, fading in and out ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration > :not(.headline):not(.tag) {
+    display: none;
+  }
+
+  .celebration .headline,
+  .celebration .tag {
+    animation: cel-fade var(--scene) both !important;
+    scale: none !important;
+  }
+
+  .cel-glitch .headline::before,
+  .cel-glitch .headline::after {
+    display: none;
+  }
+
+  .display.glitching .stage,
+  .display.glitching .scoreboard {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { SPIN_MS } from "../display/motion";
+import { BONKS, ERROR_STEP_S, ERROR_WINDOWS, ROCKET } from "../display/celebrations";
 import type { Cue } from "./cues";
 import { TUNES } from "./melodies";
 import { wheelTickTimes } from "./wheelTicks";
@@ -94,8 +95,27 @@ class SoundEngine {
       case "win":
         this.duck(at, 3.5);
         return this.fanfare(at);
+      // Celebrations: each jingle follows its scene on the projector (celebration.css).
+      case "raincloud":
+        this.duck(at, 2.4);
+        return this.sadTrombone(at);
+      default:
+        this.duck(at, 3.2);
+        return this.jingles[cue.sound](at);
     }
   }
+
+  private readonly jingles = {
+    money: (at: number) => this.money(at),
+    jackpot: (at: number) => this.jackpot(at),
+    disco: (at: number) => this.disco(at),
+    airhorn: (at: number) => this.airhorn(at),
+    rocket: (at: number) => this.rocket(at),
+    error: (at: number) => this.errorBuzz(at),
+    bonk: (at: number) => this.bonk(at),
+    crickets: (at: number) => this.crickets(at),
+    glitch: (at: number) => this.glitch(at),
+  };
 
   // ---------- Setup ----------
 
@@ -320,6 +340,216 @@ class SoundEngine {
     for (const [midi, start, length] of line) this.brass(hz(midi), at + start, length, 0.32);
     for (const midi of [60, 64, 67]) this.brass(hz(midi), at + 1.07, 1.0, 0.14);
     [84, 88, 91, 96].forEach((m, i) => this.bell(hz(m), at + 1.1 + i * 0.07, 1.2, 0.12));
+  }
+
+  // ---------- Building blocks for the celebration jingles ----------
+
+  /** Filtered noise: hats, claps, crashes, rumbles and wind. The frequency can sweep to `sweepTo`. */
+  private noiseHit(
+    at: number,
+    length: number,
+    peak: number,
+    filter: { type: BiquadFilterType; freq: number; q?: number; sweepTo?: number },
+    attack = 0.002,
+  ) {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = filter.type;
+    f.Q.value = filter.q ?? 1;
+    f.frequency.setValueAtTime(filter.freq, at);
+    if (filter.sweepTo) f.frequency.exponentialRampToValueAtTime(filter.sweepTo, at + length);
+    src.connect(f);
+    f.connect(this.envelope(this.effectsBus, at, peak, length, attack));
+    src.start(at);
+    src.stop(at + attack + length + 0.05);
+  }
+
+  /** A plain tone; `glideTo` bends the pitch over its length. */
+  private beep(freq: number, at: number, length: number, peak: number, type: OscillatorType = "square", glideTo?: number) {
+    const env = this.envelope(this.effectsBus, at, peak, length, 0.004);
+    const o = this.osc(type, freq, env, at, at + length + 0.05);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, at + length);
+  }
+
+  private kick(at: number, peak = 0.7) {
+    this.beep(150, at, 0.28, peak, "sine", 42);
+  }
+
+  private hat(at: number, peak = 0.25) {
+    this.noiseHit(at, 0.045, peak, { type: "highpass", freq: 7000 });
+  }
+
+  private clap(at: number, peak = 0.6) {
+    this.noiseHit(at, 0.13, peak, { type: "bandpass", freq: 1500, q: 0.9 });
+  }
+
+  /** A round, plucky bass note. */
+  private bass(midi: number, at: number, length: number, peak = 0.35) {
+    const ctx = this.ctx!;
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.Q.value = 4;
+    f.frequency.setValueAtTime(1400, at);
+    f.frequency.exponentialRampToValueAtTime(260, at + length);
+    f.connect(this.envelope(this.effectsBus, at, peak, length, 0.006));
+    this.osc("sawtooth", hz(midi), f, at, at + length + 0.05);
+  }
+
+  // ---------- Celebration jingles (times are seconds into the scene) ----------
+
+  /** Cash register, then a short funky riff. */
+  private money(at: number) {
+    this.noiseHit(at, 0.07, 1.2, { type: "bandpass", freq: 3800, q: 1.5 });
+    this.bell(hz(91), at + 0.04, 0.9, 0.3);
+    this.bell(hz(98), at + 0.08, 1.1, 0.25);
+    this.noiseHit(at + 0.16, 0.22, 0.5, { type: "highpass", freq: 5000 });
+    const step = 60 / 112 / 2;
+    const t0 = at + 0.45;
+    [40, 40, 43, 45, 47, 45, 43, 52, 40].forEach((m, i) => this.bass(m, t0 + i * step, i === 8 ? 0.5 : step * 0.9));
+    for (const i of [1, 3, 5]) for (const m of [64, 67, 71]) this.brass(hz(m), t0 + i * step, 0.1, 0.09);
+    for (const m of [64, 67, 71, 74]) this.brass(hz(m), t0 + 8 * step, 0.55, 0.09);
+    [88, 91, 96, 100].forEach((m, i) => this.bell(hz(m), t0 + 8 * step + 0.1 + i * 0.06, 0.8, 0.1));
+  }
+
+  /** Reels ticking, a ding as each one stops, then the payout. */
+  private jackpot(at: number) {
+    const stops = [0.9, 1.2, 1.5];
+    for (let t = 0.05; t < 1.5; t += 0.07) {
+      const spinning = stops.filter((s) => s > t).length;
+      this.tick(at + t);
+      if (spinning === 0) break;
+    }
+    stops.forEach((s, i) => {
+      this.noiseHit(at + s, 0.06, 0.6, { type: "lowpass", freq: 900 });
+      this.bell(hz([79, 83, 86][i]), at + s, 0.7, 0.28);
+    });
+    [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => this.bell(hz(m), at + 1.55 + i * 0.06, 0.9, 0.2));
+    for (let i = 0; i < 12; i++) this.bell(hz([96, 100, 98, 103][i % 4]), at + 1.95 + i * 0.065, 0.35, 0.08);
+  }
+
+  /** Four on the floor at 124 beats a minute, with an octave bassline. */
+  private disco(at: number) {
+    const beat = 60 / 124;
+    this.beep(1800, at, 0.18, 0.1, "square", 300);
+    this.beep(1800, at + 0.22, 0.18, 0.08, "square", 300);
+    for (let b = 0; b < 6; b++) {
+      const t = at + 0.45 + b * beat;
+      this.kick(t);
+      this.hat(t + beat / 2);
+      if (b % 2 === 1) this.clap(t);
+      const root = b < 4 ? 40 : 45;
+      this.bass(root, t, beat * 0.45, 0.28);
+      this.bass(root + 12, t + beat / 2, beat * 0.45, 0.24);
+    }
+    for (const m of [64, 67, 71]) this.brass(hz(m), at + 0.45 + 4 * beat, 0.3, 0.08);
+  }
+
+  /** BWAH, BWAH, BWAAAAAH, a confetti pop, then a quick brass flourish. */
+  private airhorn(at: number) {
+    const blast = (t: number, length: number) => {
+      for (const [m, peak] of [
+        [68, 0.13],
+        [68.25, 0.11],
+        [75, 0.1],
+        [75.2, 0.08],
+      ] as const) {
+        const ctx = this.ctx!;
+        const f = ctx.createBiquadFilter();
+        f.type = "lowpass";
+        f.frequency.value = 3200;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+        env.gain.setValueAtTime(peak, t + length - 0.05);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.06);
+        f.connect(env);
+        env.connect(this.effectsBus);
+        const o = this.osc("sawtooth", hz(m) * 0.9, f, t, t + length + 0.1);
+        o.frequency.exponentialRampToValueAtTime(hz(m), t + 0.05);
+      }
+    };
+    blast(at, 0.18);
+    blast(at + 0.28, 0.18);
+    blast(at + 0.56, 0.9);
+    this.noiseHit(at + 0.02, 0.1, 0.5, { type: "bandpass", freq: 1200 });
+    this.noiseHit(at + 0.58, 0.18, 0.9, { type: "bandpass", freq: 1100 });
+    [72, 76, 79, 84].forEach((m, i) => this.brass(hz(m), at + 1.6 + i * 0.1, i === 3 ? 0.7 : 0.09, 0.2));
+  }
+
+  /** Lift-off rumble and whoosh with a rising arpeggio, and a sparkle as it reaches the moon. */
+  private rocket(at: number) {
+    const start = at + ROCKET.start;
+    const flight = ROCKET.flight;
+    this.noiseHit(start, flight, 1.8, { type: "lowpass", freq: 180, sweepTo: 600 }, 0.25);
+    this.noiseHit(start, flight, 1.6, { type: "bandpass", freq: 300, q: 2, sweepTo: 5000 }, 0.4);
+    [60, 64, 67, 72, 76, 79, 84, 88].forEach((m, i) => this.beep(hz(m), start + 0.05 + i * 0.12, 0.11, 0.17, "triangle"));
+    const arrive = start + flight;
+    this.bell(hz(84), arrive - 0.1, 1.3, 0.25);
+    [96, 100, 103, 108].forEach((m, i) => this.bell(hz(m), arrive + i * 0.07, 0.7, 0.08));
+  }
+
+  /** A buzz for each error window, a bit higher each time, then an "uh-oh". */
+  private errorBuzz(at: number) {
+    ERROR_WINDOWS.forEach((_, i) => {
+      const t = at + i * ERROR_STEP_S;
+      this.beep(hz(50 + i), t, 0.16, 0.28);
+      this.beep(hz(50.15 + i), t, 0.16, 0.2, "sawtooth");
+    });
+    this.beep(hz(64), at + 1.5, 0.15, 0.26);
+    this.beep(hz(57), at + 1.68, 0.4, 0.3);
+  }
+
+  /** Whoosh, BONK, boing; a smaller second bonk; then birds tweeting round the saying. */
+  private bonk(at: number) {
+    this.whoosh(at + BONKS[0] - 0.25);
+    BONKS.forEach((t, i) => {
+      const size = i === 0 ? 1 : 0.6;
+      this.beep(260, at + t, 0.2, 0.75 * size, "sine", 55);
+      this.noiseHit(at + t, 0.05, 1.4 * size, { type: "bandpass", freq: 850, q: 3 });
+      this.boing(at + t + 0.08, 0.6 + 0.2 * size, 0.3 * size);
+    });
+    for (const t of [1.95, 2.2, 2.45]) this.beep(2600, at + t, 0.09, 0.06, "sine", 3600);
+  }
+
+  private boing(at: number, length: number, peak: number) {
+    const ctx = this.ctx!;
+    const env = this.envelope(this.effectsBus, at, peak, length, 0.01);
+    const o = this.osc("sine", 190, env, at, at + length + 0.05);
+    o.frequency.exponentialRampToValueAtTime(330, at + length);
+    const wobble = ctx.createOscillator();
+    wobble.frequency.setValueAtTime(16, at);
+    wobble.frequency.exponentialRampToValueAtTime(5, at + length);
+    const depth = ctx.createGain();
+    depth.gain.setValueAtTime(90, at);
+    depth.gain.exponentialRampToValueAtTime(15, at + length);
+    wobble.connect(depth);
+    depth.connect(o.frequency);
+    wobble.start(at);
+    wobble.stop(at + length + 0.05);
+  }
+
+  /** Two crickets chirping in a quiet breeze. */
+  private crickets(at: number) {
+    this.noiseHit(at + 0.1, 2.8, 0.45, { type: "lowpass", freq: 420 }, 0.8);
+    [0.3, 0.65, 1.0, 1.35, 1.7, 2.05, 2.4].forEach((t, i) => {
+      const freq = i % 2 === 0 ? 4300 : 4750;
+      for (let p = 0; p < 3; p++) this.beep(freq, at + t + p * 0.065, 0.035, 0.24, "sine");
+    });
+  }
+
+  /** A crash, digital blips and stutters, then the power going down. */
+  private glitch(at: number) {
+    this.noiseHit(at, 0.5, 0.6, { type: "lowpass", freq: 8000, sweepTo: 300 });
+    this.beep(90, at, 0.35, 0.35, "sine", 40);
+    [1200, 300, 2400, 600, 1800, 150, 900, 3000, 450, 1500, 220, 2700].forEach((f, i) =>
+      this.beep(f, at + 0.15 + i * 0.08, 0.045, 0.09),
+    );
+    for (let t = 0.95; t < 1.6; t += 0.06) this.noiseHit(at + t, 0.025, 0.45, { type: "bandpass", freq: 2500 });
+    this.noiseHit(at + 1.7, 0.2, 0.6, { type: "highpass", freq: 1500 });
+    this.beep(900, at + 2.35, 0.75, 0.22, "sawtooth", 35);
   }
 }
 

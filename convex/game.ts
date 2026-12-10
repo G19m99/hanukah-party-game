@@ -3,11 +3,12 @@ import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } fr
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { isMc, requireMc } from "./users";
-import { applyFlip, buildDeck, canAutoAdvance, canAutoSpin, nextTeam, pickPlayer, undoLastFlip } from "./logic";
+import { applyFlip, buildDeck, canAutoAdvance, canAutoSpin, nextTeam, pickCelebration, pickPlayer, undoLastFlip } from "./logic";
 
 // After the second card: how long both cards stay up before the game moves on by itself.
-// A miss stays longer so everyone can memorize where the two photos are.
-const AUTO_NEXT_MS = { match: 3000, miss: 3500 } as const;
+// The celebration takes the first 3.5s (CELEBRATION_MS in src/display/motion.ts); after a miss
+// the photos then stay in clear view a little longer so everyone can memorize where they are.
+const AUTO_NEXT_MS = { match: 4500, miss: 5000 } as const;
 // After the turn passes: a beat to let the cards flip back before the wheel appears.
 const AUTO_SPIN_MS = 1200;
 
@@ -254,6 +255,7 @@ export const flip = mutation({
       resultSeq,
       turn: r.outcome === "first" ? "pick" : "result",
       lastOutcome: r.outcome === "first" ? undefined : r.outcome,
+      ...(r.outcome === "first" ? {} : { celebration: pickCelebration(r.outcome, game.celebration, Math.random) }),
       ...(r.finished ? { phase: "finished" as const } : {}),
     });
     if (r.outcome !== "first" && !r.finished) {

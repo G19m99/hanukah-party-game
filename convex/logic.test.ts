@@ -1,5 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { applyFlip, buildDeck, canAutoAdvance, canAutoSpin, nextTeam, pickPlayer, undoLastFlip, type FlipState } from "./logic";
+import {
+  CELEBRATIONS,
+  applyFlip,
+  buildDeck,
+  canAutoAdvance,
+  canAutoSpin,
+  nextTeam,
+  pickCelebration,
+  pickPlayer,
+  undoLastFlip,
+  type FlipState,
+} from "./logic";
 
 // Deterministic pseudo-random generator so shuffles are repeatable.
 function seeded(seed = 42) {
@@ -221,5 +232,29 @@ describe("auto-advance guards", () => {
     expect(canAutoSpin({ ...ready, revealed: [2] }, 5)).toBe(false);
     expect(canAutoSpin({ ...ready, turn: "pick" }, 5)).toBe(false);
     expect(canAutoSpin({ ...ready, phase: "setup" }, 5)).toBe(false);
+  });
+});
+
+describe("pickCelebration", () => {
+  test("picks a win celebration for a match and a gag for a miss", () => {
+    const random = seeded();
+    for (let i = 0; i < 30; i++) {
+      expect(CELEBRATIONS.match).toContain(pickCelebration("match", undefined, random));
+      expect(CELEBRATIONS.miss).toContain(pickCelebration("miss", undefined, random));
+    }
+  });
+
+  test("never plays the same one twice in a row", () => {
+    for (const last of CELEBRATIONS.match) {
+      for (const r of [0, 0.2, 0.4, 0.6, 0.8, 0.999]) {
+        expect(pickCelebration("match", last, () => r)).not.toBe(last);
+      }
+    }
+  });
+
+  test("gets to every celebration", () => {
+    const random = seeded(7);
+    const seen = new Set(Array.from({ length: 200 }, () => pickCelebration("miss", "bonk", random)));
+    expect([...seen].sort()).toEqual(CELEBRATIONS.miss.filter((c) => c !== "bonk").sort());
   });
 });

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import { newTest, signUpMc } from "./test.setup";
+import { CELEBRATIONS } from "./logic";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -45,15 +46,32 @@ async function advance(t: Awaited<ReturnType<typeof startedGame>>, ms: number) {
   await t.finishInProgressScheduledFunctions();
 }
 
+describe("after the second card, a celebration is picked for both screens", () => {
+  test("a match gets a win celebration and a miss gets a gag", async () => {
+    const t = await startedGame();
+    const [a, b, c] = await pairs(t);
+    await t.mutation(api.game.flip, { cardNumber: a[0] });
+    await t.mutation(api.game.flip, { cardNumber: b[0] });
+    const miss = (await snapshot(t)).game.celebration;
+    expect(CELEBRATIONS.miss).toContain(miss);
+
+    await t.mutation(api.game.next, {});
+    await t.mutation(api.game.spin, {});
+    await t.mutation(api.game.flip, { cardNumber: c[0] });
+    await t.mutation(api.game.flip, { cardNumber: c[1] });
+    expect(CELEBRATIONS.match).toContain((await snapshot(t)).game.celebration);
+  });
+});
+
 describe("after the second card, the game moves on by itself", () => {
-  test("a miss stays up 3.5s, then passes to the other team, then spins for them", async () => {
+  test("a miss stays up 5s (3.5s of gag, then time to memorize), then passes to the other team, then spins for them", async () => {
     const t = await startedGame();
     const [a, b] = await pairs(t);
     await t.mutation(api.game.flip, { cardNumber: a[0] });
     await t.mutation(api.game.flip, { cardNumber: b[0] });
     const spinSeq = (await snapshot(t)).game.spinSeq;
 
-    await advance(t, 3400);
+    await advance(t, 4900);
     let s = await snapshot(t);
     expect(s.game.turn).toBe("result");
     expect(s.game.revealed).toHaveLength(2);
@@ -73,13 +91,13 @@ describe("after the second card, the game moves on by itself", () => {
     expect(s.playerTeam).toBe(1);
   });
 
-  test("a match scores, then after 3s the same team spins again", async () => {
+  test("a match scores, then after 4.5s the same team spins again", async () => {
     const t = await startedGame();
     const [a] = await pairs(t);
     await t.mutation(api.game.flip, { cardNumber: a[0] });
     await t.mutation(api.game.flip, { cardNumber: a[1] });
 
-    await advance(t, 2900);
+    await advance(t, 4400);
     expect((await snapshot(t)).game.turn).toBe("result");
     await advance(t, 200);
     let s = await snapshot(t);

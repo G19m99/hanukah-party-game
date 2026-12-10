@@ -3,6 +3,24 @@
 export type Card<T> = { photoId: T; matched: boolean; matchedBy?: number };
 export type Outcome = "match" | "miss";
 
+/**
+ * The party moment after each result: a win celebration for a match, a gag for a miss.
+ * The projector draws each one (src/display/Celebration.tsx) and the MC laptop plays its jingle
+ * (src/sound/engine.ts).
+ */
+export const CELEBRATIONS = {
+  match: ["money", "jackpot", "disco", "airhorn", "rocket"],
+  miss: ["error", "bonk", "crickets", "raincloud", "glitch"],
+} as const satisfies Record<Outcome, readonly string[]>;
+
+export type Celebration = (typeof CELEBRATIONS)[Outcome][number];
+
+/** A random celebration for the outcome, never the one that played last. */
+export function pickCelebration(outcome: Outcome, last: string | undefined, rand: () => number): Celebration {
+  const choices = CELEBRATIONS[outcome].filter((c) => c !== last);
+  return choices[Math.floor(rand() * choices.length)];
+}
+
 function shuffle<X>(items: X[], rand: () => number): X[] {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {

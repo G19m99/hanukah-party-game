@@ -36,8 +36,8 @@ Setup (photos, names) can be done ahead of time from any computer; it's all save
 |---|---|---|
 | 1 | **Spin** (or press `S`). Only needed for the very first turn | The wheel picks someone from the team whose turn it is |
 | 2 | Type the first card number, **Enter** | That card flips, and its photo is shown big beside the board (the board shrinks but stays in view for the second pick) |
-| 3 | Type the second card number, **Enter** | Both photos big, side by side, with **Mazel tov!** (points) or **Oy vey!** over them |
-| 4 | Nothing: it moves on by itself | After about 3 seconds (3.5 on a miss, so everyone can memorize the cards), missed cards flip back, the turn passes (a match keeps it), and the wheel spins for whoever is up |
+| 3 | Type the second card number, **Enter** | Both photos big, side by side, then a party moment over them for about 3 seconds (see **Celebrations** below) |
+| 4 | Nothing: it moves on by itself | After about 4.5 seconds (5 on a miss, so everyone can memorize the cards once the gag clears), missed cards flip back, the turn passes (a match keeps it), and the wheel spins for whoever is up |
 
 Press **Next** (`N`) to skip the wait. Pressing **Undo last card** during the wait cancels the automatic move.
 
@@ -54,12 +54,21 @@ You can also click cards on the MC's mini board. Skipping the wheel is fine: jus
 
 If either window is refreshed or closed, just reopen it. Nothing is lost.
 
+## Celebrations
+
+Every result gets a party moment on the projector with its own jingle from the MC laptop, and a shouted saying (**Mazel tov!**, **Yasher koach!**, **Oy vey!**, **Nu, next time!**…). The game picks one at random, never the same one twice in a row.
+
+- **Match:** money rain (CHA-CHING!), a jackpot slot machine that lands on three menorahs, a disco with a mirror ball and men dancing, air horns with confetti cannons, and a rocket to the moon.
+- **Miss:** a pile of fake error windows ("Error 404: match not found"), a giant hammer BONK, crickets and a tumbleweed, a rain cloud over the team's score with the sad trombone, and a system-failure glitch.
+
+The sayings are in `src/display/reactions.ts`, and the scenes in `src/display/Celebration.tsx` and `celebration.css`. If the projector's computer has reduced motion turned on, the saying just fades in and out (the jingles still play).
+
 ## Sound
 
 Music and sound effects play from the MC window; the controls are at the top right.
 
 - **Music**: a soft music-box medley of two traditional Chanukah melodies, Ma'oz Tzur and Oy Chanukah, on a loop. It dips while a result sound plays.
-- **Sound effects**: a tick for each name the wheel passes and a ding when it lands, a whoosh when a card flips, a bell chime for **Mazel tov!**, a sad trombone for **Oy vey!**, and a fanfare for the winner.
+- **Sound effects**: a tick for each name the wheel passes and a ding when it lands, a whoosh when a card flips, a jingle for each celebration, and a fanfare for the winner. All of it is synthesized in the browser; there are no audio files.
 - The slider sets the volume. All three settings are remembered on that laptop.
 
 ## After the party
