@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { api, internal } from "./_generated/api";
 import * as gameModule from "./game";
-import { MC, newTest, signUpMc, type TestBackend } from "./test.setup";
+import { MC, newTest, signUpMc, testPassword, type TestBackend } from "./test.setup";
 
 describe("the MC account", () => {
   test("there is no account at first, and the first sign-up creates it", async () => {
@@ -15,7 +15,7 @@ describe("the MC account", () => {
   test("once the MC account exists, nobody else can sign up", async () => {
     const t = newTest();
     await signUpMc(t);
-    const stranger = { username: "stranger", password: "another-long-password-9" };
+    const stranger = { username: "stranger", password: testPassword() };
     await expect(t.mutation(api.auth.signUpWithUsernamePassword, stranger)).rejects.toThrow(/SIGNUP_CLOSED/);
     const attempt = await t.mutation(api.auth.signInWithUsernamePassword, stranger);
     expect(attempt.status).toBe("error");
@@ -26,6 +26,17 @@ describe("the MC account", () => {
     await signUpMc(t);
     const again = await t.mutation(api.auth.signInWithUsernamePassword, MC);
     expect(again.status).toBe("complete");
+  });
+
+  // A 1-minute token (the library default) is renewed every 50 seconds by each open window.
+  // A renewal that runs 10 seconds late, e.g. on shaky party Wi-Fi, lets it expire, and the
+  // MC window then stops sending moves until it has signed in again.
+  test("a sign-in token lasts an hour, so a slow renewal can't expire it mid-game", async () => {
+    const t = newTest();
+    const signUp = await t.mutation(api.auth.signUpWithUsernamePassword, MC);
+    if (signUp.status !== "complete") throw new Error("sign-up failed");
+    const payload = JSON.parse(atob(signUp.tokens.accessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    expect(payload.exp - payload.iat).toBe(60 * 60);
   });
 });
 

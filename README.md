@@ -35,11 +35,13 @@ Setup (photos, names) can be done ahead of time from any computer; it's all save
 | Step | MC does | Projector shows |
 |---|---|---|
 | 1 | **Spin** (or press `S`). Only needed for the very first turn | The wheel picks someone from the team whose turn it is |
-| 2 | Type the first card number, **Enter** | That card flips |
-| 3 | Type the second card number, **Enter** | **Mazel tov!** (points) or **Oy vey!** |
+| 2 | Type the first card number, **Enter** | That card flips, and its photo is shown big beside the board (the board shrinks but stays in view for the second pick) |
+| 3 | Type the second card number, **Enter** | Both photos big, side by side, with **Mazel tov!** (points) or **Oy vey!** over them |
 | 4 | Nothing: it moves on by itself | After about 3 seconds (3.5 on a miss, so everyone can memorize the cards), missed cards flip back, the turn passes (a match keeps it), and the wheel spins for whoever is up |
 
 Press **Next** (`N`) to skip the wait. Pressing **Undo last card** during the wait cancels the automatic move.
+
+If the MC laptop loses its connection, a red **Lost the connection** bar appears at the top of the MC screen. A card you pick then flips as soon as the connection is back; pick it once and wait.
 
 You can also click cards on the MC's mini board. Skipping the wheel is fine: just enter card numbers.
 

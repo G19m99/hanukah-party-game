@@ -529,3 +529,10 @@ kbd {
 .roster > p {
   margin: 0;
 }
+
+.connection-lost {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 179, 167, 0.12);
+  border: 1px solid rgba(255, 179, 167, 0.45);
+}

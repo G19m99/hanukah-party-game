@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "convex/react";
+import { useConvexConnectionState, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { openProjector, type GameState } from "./Admin";
 import HeaderTools from "./HeaderTools";
 import { TeamColumn } from "./Setup";
+import { createFlipSender } from "./flipSender";
 
 /** Button that needs a second click within 3s — avoids blocking browser confirm() dialogs. */
 function ConfirmButton({ label, onConfirm }: { label: string; onConfirm: () => void }) {
@@ -45,6 +46,8 @@ export default function Control({ state }: { state: GameState }) {
   // Blocks a double-click from spinning twice (which would also skip a player).
   const spinning = useRef(false);
   const [spinBusy, setSpinBusy] = useState(false);
+  const [flipSender] = useState(() => createFlipSender((cardNumber: number) => flip({ cardNumber })));
+  const { isWebSocketConnected } = useConvexConnectionState();
 
   const player = players.find((p) => p._id === game.currentPlayerId);
   const teamName = (t: number) => game.teamNames[t];
@@ -78,7 +81,12 @@ export default function Control({ state }: { state: GameState }) {
   }
 
   async function doFlip(n: number) {
-    const r = await flip({ cardNumber: n });
+    const attempt = await flipSender.flip(n);
+    if (!attempt.sent) {
+      setMessage({ text: `Still sending card ${attempt.stillSending}. It flips as soon as the game gets it.`, tone: "info" });
+      return;
+    }
+    const r = attempt.result;
     if (!r.ok) setMessage({ text: r.error!, tone: "bad" });
     else if (r.outcome === "match")
       setMessage({
@@ -139,6 +147,12 @@ export default function Control({ state }: { state: GameState }) {
         </button>
         <HeaderTools />
       </header>
+
+      {!isWebSocketConnected && (
+        <p className="message bad connection-lost" role="status">
+          Lost the connection to the game. Reconnecting… A card you pick now flips once it's back.
+        </p>
+      )}
 
       <div className="scores">
         {[0, 1].map((t) => (

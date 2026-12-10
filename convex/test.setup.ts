@@ -26,7 +26,12 @@ export function newTest() {
 
 export type TestBackend = ReturnType<typeof newTest>;
 
-export const MC = { username: "mc-test", password: "latkes-and-sufganiyot-42" };
+/** A throwaway password, made up fresh on every run so none is ever written into the repo. */
+export function testPassword() {
+  return `test-${crypto.randomUUID()}`;
+}
+
+export const MC = { username: "mc-test", password: testPassword() };
 
 /** Create the MC account and return a backend handle that calls as the signed-in MC. */
 export async function signUpMc(t: TestBackend) {
