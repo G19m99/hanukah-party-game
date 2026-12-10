@@ -56,7 +56,7 @@ If either window is refreshed or closed, just reopen it. Nothing is lost.
 
 ## Celebrations
 
-Every result gets a party moment on the projector with its own jingle from the MC laptop, and a shouted saying (**Mazel tov!**, **Yasher koach!**, **Oy vey!**, **Nu, next time!**…). The game picks one at random, never the same one twice in a row.
+Every result gets a party moment on the projector with its own jingle from the MC laptop, and a shouted saying (**Mazel tov!**, **Mamash gevaldig!**, **Oy vey!**, **Nu, next time!**…). The game picks one at random, never the same one twice in a row.
 
 - **Match:** money rain (CHA-CHING!), a jackpot slot machine that lands on three menorahs, a disco with a mirror ball and men dancing, air horns with confetti cannons, and a rocket to the moon.
 - **Miss:** a pile of fake error windows ("Error 404: match not found"), a giant hammer BONK, crickets and a tumbleweed, a rain cloud over the team's score with the sad trombone, and a system-failure glitch.

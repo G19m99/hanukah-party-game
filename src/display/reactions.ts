@@ -2,8 +2,8 @@ export type Outcome = "match" | "miss";
 
 /** What the projector shouts after a pair is turned over. Keep them short: they show in huge letters. */
 export const SAYINGS = {
-  match: ["Mazel tov!", "Yasher koach!", "Nes gadol!", "Gimel!", "Holy latkes!", "Such nachas!"],
-  miss: ["Oy vey!", "Oy gevalt!", "Shin!", "Feh!", "So close!", "Nu, next time!"],
+  match: ["Mazel tov!", "Mamash gevaldig!", "Nes gadol!", "Gimel!", "Holy latkes!", "Such nachas!"],
+  miss: ["Oy vey!", "Oy gevalt!", "S'iz nisht pashut!", "Oy, a broch!", "So close!", "Nu, next time!"],
 } as const satisfies Record<Outcome, readonly string[]>;
 
 /**

@@ -13,8 +13,10 @@ On the projector, every match or miss shows a saying and an animation drawn from
 Nothing repeats until its deck runs out, and a new round never starts with the one just shown.
 Sayings and animations are drawn independently, so they mix.
 
-- Match sayings: Mazel tov! · Yasher koach! · Nes gadol! · Gimel! · Holy latkes! · Such nachas!
-- Miss sayings: Oy vey! · Oy gevalt! · Shin! · Feh! · So close! · Nu, next time!
+- Match sayings: Mazel tov! · Mamash gevaldig! · Nes gadol! · Gimel! · Holy latkes! · Such nachas!
+- Miss sayings: Oy vey! · Oy gevalt! · S'iz nisht pashut! · Oy, a broch! · So close! · Nu, next time!
+- (Later the same day the family swapped in Mamash gevaldig!, S'iz nisht pashut! and Oy, a broch!
+  for Yasher koach!, Shin! and Feh!.)
 - Match animations: pop (today's), dreidel spin (spins in, wobbles, settles), gelt shower (gold
   coins rain behind the saying)
 - Miss animations: pop (today's), head shake ("no, no"), droop (drops in, then sags)
